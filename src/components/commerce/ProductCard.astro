@@ -49,7 +49,7 @@ const options = listed.map((v) => ({
       {data.badge && <span class="badge bg-ink text-white">{data.badge}</span>}
       {soldOut && <span class="badge bg-white ring-1 ring-line">Uitverkocht</span>}
     </div>
-    {promo && badge && !soldOut && <span class="bf-badge absolute top-2 right-2">Black Friday {badge}</span>}
+    {promo && badge && !soldOut && <span class="bf-badge absolute top-2 right-2">{badge}</span>}
   </div>
   <div class="mt-4 flex flex-1 flex-col">
     <Heading class="font-display text-xl text-brand">

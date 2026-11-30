@@ -10,6 +10,11 @@ Visuele referentie: https://claude.ai/artifact/NwaGf54mcZsooDZp5s9cTM
 - Achtergronden zijn crème en wit, afwisselend per sectie.
 - Geen volle rode vlakken, ook niet in de footer.
 - `--color-sticker` (oranje) wordt niet meer gebruikt.
+- Geen zwarte vlakken (Bart, 30 november 2026: "echt heel agressief"). De homepage opent op crème met het gewone lichte menu; de foto loopt over in het crème.
+
+### December: één dennengroen
+
+Vanaf 30 november 2026 tot na de feestdagen staat er één decemberkleur naast het rood: dennengroen `#1f4a3a` (`--color-pine`). Een vleugje kerst in de kleuren, geen kerstballen of kerstbomen (Bart). Het staat alleen op drie plekken: het actielabel in de hero (`.hero-promo`), de tweede regel van de titel op de homepage (`.hero-sub`) en de waas onder de tekst op de fotokaarten (`.step-card`, `.audience-card`). Na de feestdagen kan het groen weg door `--color-pine` te vervangen.
 
 ### Uitzondering: de keuze tussen wit en rood
 

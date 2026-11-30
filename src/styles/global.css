@@ -227,9 +227,6 @@
   .eyebrow {
     @apply text-sm font-bold tracking-[0.12em] text-muted uppercase;
   }
-  .bf-dark .eyebrow {
-    @apply text-white/70;
-  }
   /* The wine game next to a bottle and a wine course (Compare.astro): the Flavory column stands out. */
   .compare {
     @apply mt-6 w-full table-fixed border-separate border-spacing-0 text-left text-sm md:text-base;
@@ -389,10 +386,6 @@
   .title-rating {
     @apply mt-1 inline-flex gap-2 text-sm hover:underline;
   }
-  /* The duo button on the dark Black Friday zone. */
-  .duo-dark {
-    @apply border-white text-white hover:bg-white hover:text-ink;
-  }
   /* A struck-through price inside a button keeps the colour of the button text: grey fails the contrast. */
   .btn .price-old,
   .btn-primary .price-old,
@@ -403,33 +396,19 @@
   .h1 {
     font-size: var(--text-h1);
   }
-  /* Promotion band (PromoBanner.astro): black, with the discount in a red block. */
+  /* Promotion band (PromoBanner.astro): white with a thin line, the discount in a small red block. */
   .bf-banner {
-    @apply mb-3 flex items-center gap-3 rounded-xl bg-ink p-2.5 text-white md:mb-4 md:gap-4 md:p-3.5;
+    @apply mb-3 flex items-center gap-3 rounded-xl border border-line bg-white p-2.5 text-ink md:mb-4 md:gap-4 md:p-3.5;
   }
-  /* "NU" above the discount in large figures; the block beats softly, the only movement on the page. */
+  /* "NU" above the discount in large figures. */
   .bf-figure {
     @apply shrink-0 rounded-lg bg-brand px-2 py-1.5 text-center text-[1.75rem] leading-none font-bold text-white md:px-3.5 md:py-2.5 md:text-[2.25rem];
-    animation: bf-beat 1.8s ease-in-out infinite;
   }
   .bf-now {
     @apply mb-1 block text-sm leading-none md:text-lg md:leading-none;
   }
   .bf-title {
     @apply block text-lg leading-tight md:text-[1.375rem];
-  }
-  /* A heartbeat: two quick beats, then a rest. */
-  @keyframes bf-beat {
-    0%,
-    24%,
-    52%,
-    100% {
-      scale: 1;
-    }
-    12%,
-    36% {
-      scale: 1.15;
-    }
   }
   .bf-dot {
     @apply size-3 shrink-0 rounded-full bg-brand;
@@ -442,8 +421,7 @@
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .bf-dot,
-    .bf-figure {
+    .bf-dot {
       animation: none;
     }
   }
@@ -460,15 +438,7 @@
     height: auto;
     rotate: -8deg;
   }
-  /* Dark zone of a running promotion: the hero of /black-friday/. White text; red only as the block behind
-     the discount and on the buy button. */
-  .bf-dark {
-    @apply bg-ink text-white;
-  }
-  .bf-dark .price-old,
-  .bf-dark .bf-soft {
-    color: rgb(255 255 255 / 0.7);
-  }
+  /* The discount as a small red block in a sentence. */
   .bf-pct {
     @apply rounded-md bg-brand px-2 py-1 text-base leading-none font-bold text-white;
   }
@@ -482,7 +452,7 @@
     visibility: hidden;
   }
   .bf-clock > li {
-    @apply rounded-lg bg-white/10 py-1.5 text-center text-sm leading-none whitespace-nowrap md:rounded-xl;
+    @apply rounded-lg border border-line bg-white py-1.5 text-center text-sm leading-none whitespace-nowrap md:rounded-xl;
   }
   .bf-clock b {
     @apply mr-1 text-lg leading-none md:mr-0 md:mb-1 md:block md:text-[1.75rem];
@@ -504,24 +474,6 @@
   .box-pick-img {
     @apply aspect-[4/3] w-full object-contain p-2 md:aspect-square;
     filter: drop-shadow(0 0.5rem 0.75rem rgb(0 0 0 / 0.18));
-  }
-  /* In a dark zone the card is dark too: a thin light line around it and a soft glow in the colour of the
-     wine behind the product. */
-  .bf-dark .box-pick {
-    color: white;
-    background:
-      radial-gradient(85% 55% at 50% 30%, var(--pick-glow), transparent 72%),
-      #111;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.14);
-  }
-  .bf-dark .box-pick-img {
-    filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0 / 0.6));
-  }
-  .pick-red {
-    --pick-glow: rgb(214 0 33 / 0.34);
-  }
-  .pick-white {
-    --pick-glow: rgb(143 213 228 / 0.26);
   }
   .h2 {
     font-size: var(--text-h2);

@@ -60,29 +60,33 @@ export const SITE = {
   // Campaign. Empty means none: /black-friday/ then says the promotion is over.
   // 'blackfriday-soon': /black-friday/ announces the promotion, without price or percentage, with the sign-up
   // form of the Black Friday list (Netlify Forms, "black-friday-lijst"). The announcement bar does not change.
-  // 'blackfriday' switches /black-friday/ to the running promotion and links the announcement bar to it.
-  // The sale prices themselves are set in WooCommerce.
+  // 'blackfriday' switches /black-friday/ to the running promotion and links the announcement bar to it,
+  // also for the week after Black Friday. The sale prices themselves are set in WooCommerce.
   campaign: 'blackfriday' as '' | 'blackfriday-soon' | 'blackfriday',
   // Fill in together with campaign = 'blackfriday'. When the discount changes (a new step of the promotion),
-  // change these three values together with the sale prices in WooCommerce.
+  // change these values together with the sale prices in WooCommerce.
+  // Week after Black Friday (Bart, 28 Nov 2026): 10% from Monday 30 November to Sunday 6 December.
   blackFriday: {
-    // The promotion in one sentence, for example 'Black Friday: het wijnspel met 20% korting'.
-    // This is the only place where the discount is named.
-    offer: 'Black Friday: 20% korting op het wijnspel' as string,
+    // The promotion in one sentence, for example 'Black Friday: 20% korting op het wijnspel'.
+    // This is the only place where the discount is named in words.
+    offer: 'Na Black Friday nog 10% korting op het wijnspel' as string,
+    // Heading next to the discount in the promotion band and in the pill on the home page, for example
+    // 'Black Friday-korting'. It names no figure: the badge stands next to it.
+    title: 'Korting na Black Friday' as string,
     // Last day of this discount in words, for example 'maandag 30 november'. Empty: no date anywhere, and
     // `hurry` stands where the date would be (Sébastien, 25 Nov 2026: no dates on the site or in the ads).
     endDate: '' as string,
     // The same moment for the countdown: the end of that day, Brussels time. Empty: no countdown.
     endsAt: '' as string,
     // Without an end date: one urgent sentence that names no date. It must stay true, so no stock claims.
-    hurry: 'Alleen tijdens Black Friday, dus niet voor lang.' as string,
+    hurry: 'Alleen deze week nog.' as string,
     // Short label on the box cards, for example '-20%'. Empty: no label.
-    badge: '-20%' as string,
+    badge: '-10%' as string,
     // What happens after endDate, in one sentence. Empty: nothing is said about it.
     after: '' as string,
     // The Black Friday drawing on the home page (the friends with their signs, from the 2025 campaign).
     // '20' is the drawing whose sign says "-20%": only while the discount is 20%. Empty: no drawing.
-    drawing: '20' as '' | '20',
+    drawing: '' as '' | '20',
   },
   ageNotice: 'Wijn: enkel voor 16+ (België) en 18+ (Nederland)',
   gtmId: 'GTM-MPJ8DPDM',

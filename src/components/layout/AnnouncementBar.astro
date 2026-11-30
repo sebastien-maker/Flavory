@@ -2,15 +2,14 @@
 import { SITE } from '@/lib/site';
 import Countdown from '@/components/ui/Countdown.astro';
 
-// A dark bar with white, bold text, so the message cannot be missed. Free shipping always comes first.
-// During a campaign the promotion stands next to it (below it on a phone), with the time left from md up,
-// and links to its page.
+// A light bar with bold text. Free shipping always comes first. During a campaign the promotion stands next
+// to it (below it on a phone), with the time left from md up, and links to its page.
 const notice = SITE.checkoutNotice;
 const campaign = !notice && SITE.campaign === 'blackfriday' && SITE.blackFriday.offer;
 const { endDate, endsAt } = SITE.blackFriday;
 const path = Astro.url.pathname;
-// On a phone the home page and /black-friday/ leave the promotion to the band under their header, so the bar
-// stays one line there.
+// On a phone the home page and /black-friday/ leave the promotion to the pill and the zone under their header,
+// so the bar stays one line there.
 const promoClass = path === '/' || path === '/black-friday/' ? 'hidden md:inline-flex' : 'inline-flex';
 // The restock message only shows on the homepage and the shop pages.
 const restock = !notice && !campaign && (path === '/' || path.startsWith('/shop/')) && SITE.restock;
@@ -27,7 +26,7 @@ const restock = !notice && !campaign && (path === '/' || path.startsWith('/shop/
     </p>
   </div>
 ) : (
-  <div class="bg-ink text-white">
+  <div class="border-b border-line bg-cream text-ink">
     <p class="container-site flex min-h-10 flex-wrap items-center justify-center gap-x-6 py-2 text-center text-sm leading-snug font-bold">
       {restock ? (
         <a href="/shop/" class="underline underline-offset-2">

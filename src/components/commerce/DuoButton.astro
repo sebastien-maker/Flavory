@@ -8,18 +8,16 @@ import { colourChoices, getProducts } from '@/lib/content';
 import { formatPrice } from '@/lib/site';
 
 interface Props {
-  /** White outline on the dark Black Friday zone. */
-  dark?: boolean;
   class?: string;
 }
 
-const { dark = false, class: className } = Astro.props;
+const { class: className } = Astro.props;
 const boxes = colourChoices(await getProducts()).flatMap(({ product }) => {
   const v = product.data.variants.find((x) => x.formula === 'Standaard' && x.available && !x.comingSoon);
   return v ? [v] : [];
 });
 const total = formatPrice(boxes.reduce((sum, v) => sum + v.price, 0));
-const classes = ['duo', dark && 'duo-dark', className];
+const classes = ['duo', className];
 ---
 
 {

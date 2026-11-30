@@ -72,6 +72,9 @@
   /* Light blue from the white wine box. */
   --color-star: #f5a623;
   --color-success: #1f7a3a;
+  /* December (Bart, 30 Nov 2026): one deep pine green next to the brand red, instead of black. A touch of the
+     season in the colours only, no baubles or trees. */
+  --color-pine: #1f4a3a;
 
   --font-sans: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
   --font-display: 'TheSans', 'TheSans Fallback', system-ui, sans-serif;
@@ -159,10 +162,11 @@
   .btn-outline {
     @apply btn border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white;
   }
-  /* Home hero (preview, after realmadhoney.eu): dark and warm. On a phone the photo stands on top and fades
-     into black, the text follows; from a tablet the photo fills the right 60% and fades to the left. */
-  .hero-dark {
-    @apply relative overflow-hidden bg-ink text-white;
+  /* Home hero: the photo of the game at the table on cream (Bart, 30 Nov 2026: no black, softer). On a phone the
+     photo stands on top and fades into cream, the text follows; from a tablet the photo fills the right 60% and
+     fades to the left. */
+  .hero-home {
+    @apply relative overflow-hidden bg-cream text-ink;
   }
   .hero-photo {
     @apply relative aspect-[16/10] w-full md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[60%];
@@ -174,11 +178,17 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 55%, var(--color-ink));
+    background: linear-gradient(to bottom, transparent 50%, var(--color-cream));
   }
   @media (width >= 48rem) {
     .hero-photo::after {
-      background: linear-gradient(to right, var(--color-ink), transparent 45%);
+      background: linear-gradient(
+        to right,
+        var(--color-cream),
+        rgb(250 244 237 / 0.8) 10%,
+        rgb(250 244 237 / 0.3) 26%,
+        transparent 44%
+      );
     }
   }
   .hero-copy {
@@ -191,26 +201,23 @@
     @apply inline-flex items-center gap-2 text-sm hover:underline;
   }
   .hero-promo {
-    @apply mt-4 flex w-fit items-center gap-3 rounded-full bg-white/10 py-1.5 pr-4 pl-1.5 text-sm font-bold ring-1 ring-white/25 hover:bg-white/20;
+    @apply mt-4 flex w-fit items-center gap-3 rounded-full bg-pine py-1.5 pr-4 pl-1.5 text-sm font-bold text-white hover:bg-pine/90;
   }
   .hero-title {
     @apply mt-4 font-display text-[2.25rem] leading-[1.05] md:text-[3.5rem];
   }
   .hero-sub {
-    @apply mt-3 block font-sans text-[1.375rem] leading-tight font-bold text-white/90;
+    @apply mt-3 block font-sans text-[1.375rem] leading-tight font-bold text-pine;
   }
   /* On a phone the second line of the title says it all, so the buttons stay on the first screen. */
   .hero-lead {
-    @apply mt-4 text-lg leading-snug text-white/85 max-md:hidden;
+    @apply mt-4 text-lg leading-snug text-muted max-md:hidden;
   }
   .hero-buy {
     @apply mt-6 grid grid-cols-2 gap-3 md:flex md:gap-4;
   }
   .hero-buy .btn {
     @apply md:min-w-44;
-  }
-  .hero-dark .price-old {
-    color: rgb(255 255 255 / 0.7);
   }
   /* "Meest gekozen" on the option tile people pick most (product page). */
   .tile-tag {
@@ -322,14 +329,14 @@
   .pdp-more details > div {
     @apply space-y-3 pb-5;
   }
-  /* Photo cards with the text on a dark fade at the bottom: the steps and the audiences on the home page. */
+  /* Photo cards with the text on a deep pine fade at the bottom: the steps and the audiences on the home page. */
   .step-cards,
   .audience-cards {
     @apply mt-8 grid gap-4 md:grid-cols-3 md:gap-6;
   }
   .step-card,
   .audience-card {
-    @apply relative overflow-hidden rounded-[var(--radius-card)] bg-ink text-white;
+    @apply relative overflow-hidden rounded-[var(--radius-card)] bg-pine text-white;
   }
   .step-card-img,
   .audience-card-img {
@@ -338,7 +345,7 @@
   .step-card-text,
   .audience-card-text {
     @apply absolute inset-x-0 bottom-0 p-5 pt-16;
-    background: linear-gradient(to top, rgb(0 0 0 / 0.85), rgb(0 0 0 / 0.55) 55%, transparent);
+    background: linear-gradient(to top, rgb(20 50 39 / 0.92), rgb(20 50 39 / 0.6) 55%, transparent);
   }
   .step-card-number {
     @apply mb-2 flex size-9 items-center justify-center rounded-full bg-brand font-bold text-white;

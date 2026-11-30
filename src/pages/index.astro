@@ -101,7 +101,6 @@ const audiences = [
 <BaseLayout
   title={title}
   isHome
-  darkHeader
   description={description}
   path="/"
   preloadImage={{ src: hero.src, srcset: hero.srcSet.attribute, sizes: heroSizes }}
@@ -113,10 +112,11 @@ const audiences = [
     ),
   ]}
 >
-  <!-- Hero, after the premium look of realmadhoney.eu (preview, 25 Nov 2026): a dark, warm photo of the game at
-       the table, the rating above the headline, one button with the price next to it and three promises under it.
-       During a promotion a small pill with the discount stands above the headline. -->
-  <section class="hero-dark" aria-labelledby="hero-title">
+  <!-- Hero, after the premium look of realmadhoney.eu (preview, 25 Nov 2026), on cream since 30 Nov 2026 (Bart: no
+       black): a warm photo of the game at the table, the rating above the headline, one button with the price next
+       to it and three promises under it. During a promotion a small pine pill with the discount stands above the
+       headline. -->
+  <section class="hero-home" aria-labelledby="hero-title">
     <div class="hero-photo">
       <img
         src={hero.src}

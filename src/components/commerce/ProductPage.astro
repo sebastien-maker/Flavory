@@ -226,8 +226,9 @@ const lead = leadPhoto && {
 // The page follows the colour of the wine: title zone, chosen option and buy button.
 const colour = colourOf(data.category.id);
 const theme = COLOUR_STYLES[colour];
-// The lead photo stays first (Sébastien, 1 Dec 2026: "die foto op de kist is het beste"), with two lines of real
-// text on it that name what you buy, like the step photos after it. No other photos were added.
+// The lead photo stays first (Sébastien, 1 Dec 2026: "die foto op de kist is het beste"), laid out as a poster
+// (global.css, .poster): the photo a little smaller and fading into its own background colour, the line of the brand
+// above it and what comes with the game in a pill at the foot. Real text, no other photos.
 const slides = [
   ...(lead ? [lead, ...stepSlides] : []),
   { kind: 'image' as const, label: cover.alt, step: undefined, ...cover },
@@ -317,7 +318,7 @@ const schemaImages = await Promise.all(
           aria-label="Productfoto's"
         >
           {slides.map((slide, i) => (
-            <li id={`foto-${i + 1}`}>
+            <li id={`foto-${i + 1}`} class:list={[i === 0 && lead && ['poster', colour === 'Wit' && 'poster-light']]}>
               {slide.kind === 'video' ? (
                 <LazyVideo
                   src={clip.src}
@@ -339,10 +340,16 @@ const schemaImages = await Promise.all(
                 />
               )}
               {i === 0 && lead && (
-                <p class="gallery-note">
-                  <span>In elke box</span>
-                  <strong>Het spel + 2 flessen wijn</strong>
-                </p>
+                <>
+                  <p class="poster-top">
+                    <span>Het wijnspel</span>
+                    <strong>
+                      Twee wijnen. Geen etiket. <br />
+                      Eén winnaar.
+                    </strong>
+                  </p>
+                  <p class="poster-strip">Met 2 flessen wijn (75 cl)</p>
+                </>
               )}
               {slide.kind === 'image' && slide.step && (
                 <div class="gallery-step">

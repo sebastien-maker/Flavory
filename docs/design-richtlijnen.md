@@ -17,7 +17,7 @@ Visuele referentie: https://claude.ai/artifact/NwaGf54mcZsooDZp5s9cTM
 
 Vanaf 30 november 2026 tot na de feestdagen staat er één decemberkleur naast het rood: dennengroen `#1f4a3a` (`--color-pine`), met champagne `#ecd9ae` (`--color-champagne`) voor één regel tekst of één label op dat groen. Een vleugje kerst in de kleuren, geen kerstballen of kerstbomen (Bart). Het groen staat op vier plekken:
 
-- de hero van de homepage (`.hero-home`), met de tweede regel van de titel en de kerstregel in champagne;
+- de hero van de homepage (`.hero-home`), met de tweede regel van de titel, het actielabel en de kerstregel in champagne. Het groen is één vlakke tint, zodat de foto zonder naad uitvloeit;
 - de waas onder de tekst op de fotokaarten (`.photo-card`, `.audience-card`);
 - het aanbod "Rood én wit samen" (`.duo`), zodat gratis verzending vanaf twee boxen opvalt;
 - nergens anders.
@@ -85,7 +85,7 @@ Buiten die keuze blijft rood de enige accentkleur.
 Geldt alleen zolang `SITE.campaign` in `src/lib/site.ts` op `blackfriday` staat, ook in de week na Black Friday. Zonder actie ziet de site eruit zoals hierboven. Sinds 30 november 2026 is de actie licht, zonder zwart (Bart, 28 november 2026).
 
 - De balk bovenaan is crème met vette tekst, met "Gratis verzending vanaf 2 boxen" eerst. Tijdens een actie staat de actie ernaast als link, vanaf tablet met de tijd die nog rest.
-- De actieregel (`PromoBanner.astro`) is één smalle witte pil: de korting in een klein rood blokje, wat de actie is en tot wanneer ze geldt. Ze staat boven de kaarten van de boxen. Op de productpagina staat ze niet: daar staat de korting al bij de prijs.
+- De actieregel (`PromoBanner.astro`) is één smalle pil met een dunne lijn: de korting in rode cijfers, wat de actie is en tot wanneer ze geldt. Geen gevuld blok. In de hero van de homepage is het dezelfde vorm in champagne (`.hero-promo`). Ze staat boven de kaarten van de boxen. Op de productpagina staat ze niet: daar staat de korting al bij de prijs.
 - Op de homepage staat de korting als klein label in de hero, en "Kies je duel" is een crème sectie met witte kaarten.
 - `/black-friday/` opent op crème, zoals elke pagina, met de twee boxen op het eerste scherm van een telefoon, met prijs en koopknop (`BoxPick.astro`). De knop legt de Standaard-box meteen in het winkelmandje, een tekstlink eronder gaat naar de productpagina. De kaart opent met de eerste foto van de productpagina, van rand tot rand, en de tekst staat links.
 - De aftelklok in blokken (`CountdownClock.astro`) staat alleen op `/black-friday/`.
@@ -94,6 +94,6 @@ Geldt alleen zolang `SITE.campaign` in `src/lib/site.ts` op `blackfriday` staat,
 ## Rust op de schermen waar je kiest
 
 - De hero van de homepage draagt weinig tekst: de score, de titel met één korte tweede regel, de twee knoppen, de prijs en in het cadeauseizoen één kerstregel. Geen alinea en geen lijst (Sébastien, 1 december 2026).
-- De shop opent als een winkel: titel en één zin links, korte links naar de kleuren, dan de boxen met foto, prijs en koopknop. Geen gecentreerde tekst.
+- De shop opent als een winkel, met weinig tekst: de titel, één regel, dan de boxen met foto, prijs en koopknop. Geen gecentreerde tekst. Een sfeerfoto volgt. De lange antwoorden staan eronder dichtgeklapt, één tegelijk open; ze staan in de HTML, dus zoekmachines lezen ze.
 - Op de productpagina staan in de titelzone alleen de titel, de prijs en de score. De intro, de drie beloftes en de prijs per persoon staan onder de koopknop.
 - Fotokaarten hebben geen wit kader: de foto vult de kaart.

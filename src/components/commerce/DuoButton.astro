@@ -5,7 +5,7 @@
 // Renders nothing unless both boxes can be bought. Only the sale total: the box cards and tiles near it show the
 // discount. It is a filled pine block (global.css, .duo), so free shipping for two boxes cannot be missed.
 import { colourChoices, getProducts } from '@/lib/content';
-import { SITE, formatPrice } from '@/lib/site';
+import { formatPrice } from '@/lib/site';
 
 interface Props {
   /** The offer has the full width of the page: from a tablet on the button stands to the right of the text. */
@@ -27,9 +27,7 @@ const classes = ['duo', wide && 'duo-wide', className];
     <button type="button" data-add-duo class:list={classes}>
       <span class="duo-tag">Gratis verzending</span>
       <strong>Rood én wit samen</strong>
-      <small>
-        {total} voor de twee boxen. Je spaart {formatPrice(SITE.shipping.rate)} verzending uit.
-      </small>
+      <small>{total} voor de twee boxen</small>
       <span class="duo-cta">Leg beide in je winkelmandje</span>
     </button>
   )

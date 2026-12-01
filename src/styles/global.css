@@ -167,9 +167,9 @@
   /* Home hero on deep pine green (December 2026): not black (Bart), not cream (Sébastien). On a phone the photo
      of the game at the table stands on top and fades into the green, the text follows in white; from a tablet the
      photo fills the right 60% and fades to the left. */
+  /* One flat pine, so the photo fades into exactly the colour that lies under the text: no visible seam. */
   .hero-home {
-    @apply relative overflow-hidden text-white;
-    background: linear-gradient(to bottom, var(--color-pine), #163a2d);
+    @apply relative overflow-hidden bg-pine text-white;
   }
   .hero-photo {
     @apply relative aspect-[16/10] w-full md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[60%];
@@ -177,23 +177,30 @@
   .hero-photo img {
     @apply size-full object-cover object-[45%_center];
   }
+  /* The fade runs in several soft steps and ends one pixel past the photo, in the same pine as the hero. */
   .hero-photo::after {
     content: '';
     position: absolute;
-    inset: 0;
-    background: linear-gradient(to bottom, transparent 45%, var(--color-pine));
+    inset: 0 0 -1px;
+    background: linear-gradient(
+      to bottom,
+      rgb(31 74 58 / 0) 25%,
+      rgb(31 74 58 / 0.25) 50%,
+      rgb(31 74 58 / 0.65) 72%,
+      rgb(31 74 58 / 0.92) 90%,
+      var(--color-pine)
+    );
   }
   @media (width >= 48rem) {
-    .hero-home {
-      background: linear-gradient(to right, var(--color-pine), #163a2d);
-    }
     .hero-photo::after {
+      inset: 0 0 0 -1px;
       background: linear-gradient(
         to right,
         var(--color-pine),
-        rgb(31 74 58 / 0.85) 10%,
-        rgb(31 74 58 / 0.35) 28%,
-        transparent 48%
+        rgb(31 74 58 / 0.92) 8%,
+        rgb(31 74 58 / 0.65) 20%,
+        rgb(31 74 58 / 0.25) 36%,
+        rgb(31 74 58 / 0) 55%
       );
     }
   }
@@ -206,8 +213,17 @@
   .hero-rating {
     @apply inline-flex items-center gap-2 text-sm hover:underline;
   }
+  /* The promotion above the headline: a thin champagne line around it, the figure in white. No filled block. */
   .hero-promo {
-    @apply mt-4 flex w-fit items-center gap-3 rounded-full bg-white py-1.5 pr-4 pl-1.5 text-sm font-bold text-ink hover:bg-cream;
+    @apply mt-4 flex w-fit items-center gap-2 rounded-full border px-3.5 py-2 text-sm leading-none font-bold transition-colors;
+    border-color: rgb(236 217 174 / 0.5);
+    color: var(--color-champagne);
+  }
+  .hero-promo:hover {
+    border-color: var(--color-champagne);
+  }
+  .hero-promo strong {
+    @apply text-white;
   }
   .hero-title {
     @apply mt-4 font-display text-[2.25rem] leading-[1.05] md:text-[3.5rem];
@@ -447,7 +463,10 @@
   }
   /* Promotion line (PromoBanner.astro): one slim white pill with the discount in a small red block. */
   .bf-banner {
-    @apply mb-3 inline-flex w-fit max-w-full items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pr-4 pl-1.5 text-sm leading-tight text-ink;
+    @apply mb-3 inline-flex w-fit max-w-full items-center gap-2 rounded-full border border-ink/25 px-3.5 py-2 text-sm leading-tight text-ink;
+  }
+  .bf-banner .bf-pct {
+    @apply bg-transparent p-0 text-sm text-brand;
   }
   .bf-dot {
     @apply size-3 shrink-0 rounded-full bg-brand;
@@ -494,13 +513,6 @@
   }
   .nav-pill.nav-pill-dark {
     @apply border-white text-white hover:bg-white hover:text-ink;
-  }
-  /* Shop: short links under the title, as quiet outlined pills. */
-  .shop-links {
-    @apply mt-4 flex flex-wrap gap-2;
-  }
-  .shop-links a {
-    @apply inline-flex min-h-11 items-center rounded-full border border-ink/25 bg-white px-3 text-sm font-bold hover:border-ink;
   }
   /* Box card in a hero (BoxPick.astro): photo, name, price and one button. */
   .box-pick {

@@ -12,6 +12,8 @@
 //   Converge wants the choice before the first track call, on every page load and again when it changes
 //   (docs.runconverge.com/sources/consent). The stub queues calls until the pixel script has loaded,
 //   then hands them to cvg.process.
+//   The `flavory:converge` event tells the bundled shop events (src/lib/analytics.ts) that the choice and the
+//   page view are in, so they follow in the right order.
 // - Microsoft Clarity (session recordings, heatmaps) loads only after marketing consent, the same flag as
 //   Converge, and after it. It lives in the bundled script at the bottom (not inline, so it stays out of the
 //   HTML budget) and listens to the `flavory:consent` event that `apply` dispatches. Clarity masks every
@@ -163,6 +165,7 @@ import { SITE } from '@/lib/site';
       }
       convergeConsent(c);
       window.cvg({ method: 'track', eventName: '$page_load' });
+      document.dispatchEvent(new Event('flavory:converge'));
       const s = document.createElement('script');
       s.async = true;
       s.src = 'https://static.runconverge.com/pixels/' + convergePixelId + '.js';

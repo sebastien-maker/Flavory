@@ -2,6 +2,7 @@
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import ProductCard from './ProductCard.astro';
+import CollectionView from './CollectionView.astro';
 import HowItWorks from '@/components/sections/HowItWorks.astro';
 import { getCategories, getProducts, productPath, categoryPath, type Category } from '@/lib/content';
 import { breadcrumbs, itemList, webPage } from '@/components/seo/schema';
@@ -37,7 +38,7 @@ const crumbs = [
   ]}
 >
   <Breadcrumbs items={crumbs} />
-  <section class="container-site py-8 md:py-12">
+  <section class="container-site py-8 md:py-12" data-collection={category.id} data-collection-name={data.h1}>
     <h1 class="h1">{data.h1}</h1>
     <ul class="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
       {products.map((product, i) => (
@@ -70,4 +71,5 @@ const crumbs = [
   <div class="bg-white">
     <HowItWorks />
   </div>
+  <CollectionView />
 </BaseLayout>

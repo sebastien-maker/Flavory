@@ -7,7 +7,9 @@
 import type { CartLine } from './cart';
 import type { WooStock } from './woo';
 
-export const SHOPIFY_DOMAIN = (import.meta.env.PUBLIC_SHOPIFY_STORE_DOMAIN ?? '').replace(/^https?:\/\//, '').replace(/\/$/, '');
+export const SHOPIFY_DOMAIN = (import.meta.env.PUBLIC_SHOPIFY_STORE_DOMAIN ?? '')
+  .replace(/^https?:\/\//, '')
+  .replace(/\/$/, '');
 const TOKEN = import.meta.env.PUBLIC_SHOPIFY_STOREFRONT_TOKEN ?? '';
 const API_VERSION = '2026-10';
 
@@ -16,10 +18,31 @@ export const shopifyReady = Boolean(SHOPIFY_DOMAIN && TOKEN);
 const gid = (id: number) => `gid://shopify/ProductVariant/${id}`;
 const numericId = (id: string) => Number(id.split('/').pop());
 
-async function storefront<T>(query: string, variables: Record<string, unknown>, signal?: AbortSignal): Promise<T> {
-  const res = await fetch(`https://${SHOPIFY_DOMAIN}/api/${API_VERSION}/graphql.json`, {
+// Visitor and visit tokens of Shopify analytics (./shopify-analytics.ts). The two cookies exist only after
+// analytics consent. Sent along with every request, Shopify knows the cart and the checkout belong to that visit.
+export const VISITOR_COOKIE = '_shopify_y';
+export const VISIT_COOKIE = '_shopify_s';
+
+export function readCookie(name: string): string {
+  if (typeof document === 'undefined') return '';
+  return document.cookie.match(new RegExp(`(?:^|; )${name}=([^;]+)`))?.[1] ?? '';
+}
+
+function tokenHeaders(): Record<string, string> {
+  const visitor = readCookie(VISITOR_COOKIE);
+  const visit = readCookie(VISIT_COOKIE);
+  return { ...(visitor && { 'X-Shopify-UniqueToken': visitor }), ...(visit && { 'X-Shopify-VisitToken': visit }) };
+}
+
+export async function storefront<T>(
+  query: string,
+  variables: Record<string, unknown>,
+  signal?: AbortSignal,
+  version = API_VERSION,
+): Promise<T> {
+  const res = await fetch(`https://${SHOPIFY_DOMAIN}/api/${version}/graphql.json`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': TOKEN },
+    headers: { 'Content-Type': 'application/json', 'X-Shopify-Storefront-Access-Token': TOKEN, ...tokenHeaders() },
     body: JSON.stringify({ query, variables }),
     signal: signal ?? null,
   });

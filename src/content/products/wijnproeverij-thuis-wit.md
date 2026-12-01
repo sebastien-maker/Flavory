@@ -16,6 +16,7 @@ variants:
     sku: "B002N Chardonnay/SB (6151305126156)-1-1"
     gtin13: "6151305126156"
     wooId: 19757
+    shopifyVariantId: 56144051241299
     group: druiven
     available: true
   - id: chardonnay-sauvignon-premium
@@ -25,6 +26,7 @@ variants:
     sku: "B002D Chardonnay/SB Premium (6151305774784)"
     gtin13: "6151305774784"
     wooId: 7361
+    shopifyVariantId: 56144051274067
     group: druiven
     available: true
 descriptions:

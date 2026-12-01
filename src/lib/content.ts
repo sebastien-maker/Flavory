@@ -1,5 +1,7 @@
 import { getCollection, getEntry, type CollectionEntry } from 'astro:content';
 import { WOO_URL, parseStoreProducts, storeProductsPath, type WooStock } from './commerce/woo';
+import { fetchShopifyStock, shopifyReady } from './commerce/shopify';
+import { COMMERCE } from './commerce/stock';
 
 export type Product = CollectionEntry<'products'>;
 export type Post = CollectionEntry<'blog'>;
@@ -63,32 +65,51 @@ export const fromPrice = (product: Product) =>
 // Price and stock from WooCommerce, fetched once per build. Without a shop URL, or when the shop
 // cannot be reached, the prices in the CMS stay (the page then refreshes them in the browser).
 let wooStock: Promise<Map<number, WooStock>> | undefined;
+// On the Shopify test (PUBLIC_COMMERCE = "shopify") the same happens with Shopify variant IDs.
 function loadWooStock(ids: number[]): Promise<Map<number, WooStock>> {
-  if (!WOO_URL || ids.length === 0) return Promise.resolve(new Map());
+  const shopify = COMMERCE === 'shopify';
+  if ((shopify ? !shopifyReady : !WOO_URL) || ids.length === 0) return Promise.resolve(new Map());
+  const source = shopify ? 'shopify' : 'woocommerce';
   wooStock ??= (async () => {
     const url = `${WOO_URL}/wp-json/wc/store/v1${storeProductsPath(ids)}`;
     // Three tries: a single slow response would otherwise publish the CMS prices site-wide.
     for (let attempt = 1; attempt <= 3; attempt++) {
       try {
-        const res = await fetch(url, { signal: AbortSignal.timeout(15_000) });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const stock = parseStoreProducts(await res.json());
+        const signal = AbortSignal.timeout(15_000);
+        let stock: Map<number, WooStock>;
+        if (shopify) stock = await fetchShopifyStock(ids, signal);
+        else {
+          const res = await fetch(url, { signal });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          stock = parseStoreProducts(await res.json());
+        }
         if (stock.size > 0) return stock;
         throw new Error('no products in response');
       } catch (error: unknown) {
-        console.warn(`[woocommerce] try ${attempt}/3 failed: ${String(error)}`);
+        console.warn(`[${source}] try ${attempt}/3 failed: ${String(error)}`);
         if (attempt < 3) await new Promise((resolve) => setTimeout(resolve, attempt * 2000));
       }
     }
-    console.warn('[woocommerce] prices not loaded, using the prices from the CMS');
+    console.warn(`[${source}] prices not loaded, using the prices from the CMS`);
     return new Map<number, WooStock>();
   })();
   return wooStock;
 }
 
+const swapped = new WeakSet<object>();
+
 // In-stock products first, then by manual order.
 export async function getProducts(): Promise<Product[]> {
   const all = await getCollection('products', ({ data }) => !data.draft);
+  // Shopify test: the Shopify variant ID takes the place of the WooCommerce ID everywhere (cart, checkout,
+  // live refresh). A variant without one cannot be bought there. Once per variant object.
+  if (COMMERCE === 'shopify') {
+    for (const v of all.flatMap((p) => p.data.variants)) {
+      if (swapped.has(v)) continue;
+      swapped.add(v);
+      v.wooId = v.shopifyVariantId;
+    }
+  }
   const ids = all.flatMap((p) => p.data.variants.flatMap((v) => (v.wooId ? [v.wooId] : [])));
   const stock = await loadWooStock(ids);
   for (const product of all) {

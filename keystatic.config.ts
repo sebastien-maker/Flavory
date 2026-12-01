@@ -204,6 +204,10 @@ export default config({
               description:
                 'Het nummer in de adresbalk als je het product bewerkt (post=…). Nodig om te kunnen afrekenen.',
             }),
+            shopifyVariantId: fields.integer({
+              label: 'Shopify-variant-ID (test)',
+              description: 'Alleen voor de Shopify-test: het nummer achter /variants/ in de Shopify-admin.',
+            }),
             gtin13: fields.text({
               label: 'GTIN-13 (EAN-barcode)',
               description: 'De 13 cijfers van de barcode op deze box. Leeg laten zolang er geen barcode is.',

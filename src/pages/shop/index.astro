@@ -1,13 +1,32 @@
 ---
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import ColorChoice from '@/components/commerce/ColorChoice.astro';
+import BoxPick from '@/components/commerce/BoxPick.astro';
+import DuoButton from '@/components/commerce/DuoButton.astro';
+import PromoBanner from '@/components/ui/PromoBanner.astro';
+import UspList from '@/components/ui/UspList.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import HowItWorks from '@/components/sections/HowItWorks.astro';
 import Reviews from '@/components/sections/Reviews.astro';
-import { getProducts, productPath } from '@/lib/content';
+import {
+  categoryPath,
+  clearanceProducts,
+  colourChoices,
+  getCategories,
+  getProducts,
+  mainProducts,
+  productPath,
+} from '@/lib/content';
 import { breadcrumbs, itemList, webPage } from '@/components/seo/schema';
 
 const products = await getProducts();
+const main = mainProducts(products);
+const playersMin = Math.min(...main.map((p) => p.data.playersMin));
+const playersMax = Math.max(...main.map((p) => p.data.playersMax));
+// Short links under the title: the two colours and the gift page.
+const categories = await getCategories();
+// Leftover stock with a page of its own gets one line under the boxes, unless a card already leads to it.
+const cardIds = new Set(colourChoices(products).map((c) => c.product.id));
+const clearance = clearanceProducts(products).filter((p) => !cardIds.has(p.id));
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Shop', path: '/shop/' },
@@ -31,20 +50,45 @@ const description =
   ]}
 >
   <Breadcrumbs items={crumbs} />
-  <section class="container-site py-8 md:py-12">
-    <h1 class="h1">Wijnspellen voor een wijnproeverij thuis</h1>
-    <p class="lead mt-4 max-w-3xl">
-      Organiseer thuis een wijnproeverij met het wijnspel en twee flessen wijn, voor 2 tot 6 spelers. Ideaal als cadeau,
-      meestal geleverd binnen 1 à 3 werkdagen.
-    </p>
-    <p class="mt-4">
-      Cadeau geven?{' '}
-      <a href="/cadeau/" class="font-bold text-brand underline">
-        Zo geef je het wijnspel cadeau
-      </a>
-      .
-    </p>
-    <ColorChoice products={products} eager class="mt-10" />
+  <!-- The shop opens like a shop: title and one sentence on the left, short links to the colours, then the boxes
+       with photo, price and buy button on the first screen of a phone. -->
+  <section class="container-site pt-4 pb-10 md:pt-8 md:pb-16">
+    <div class="max-w-3xl">
+      <h1 class="h1">Wijnspellen voor een wijnproeverij thuis</h1>
+      <p class="mt-3 text-muted md:text-lg">
+        Het wijnspel met twee flessen wijn erbij, voor {playersMin} tot {playersMax} spelers. Ideaal als cadeau, meestal
+        geleverd binnen 1 à 3 werkdagen.
+      </p>
+      <ul class="shop-links">
+        {categories.map((c) => (
+          <li>
+            <a href={categoryPath(c.id)}>{c.data.name}</a>
+          </li>
+        ))}
+        <li>
+          <a href="/cadeau/">Cadeau geven</a>
+        </li>
+      </ul>
+    </div>
+    <div class="mt-6 md:mt-8 md:grid md:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] md:items-start md:gap-8">
+      <div>
+        <h2 class="sr-only">Kies je box</h2>
+        <PromoBanner />
+        <BoxPick products={products} quickAdd />
+        {clearance.map((product) => (
+          <p class="mt-4 text-sm">
+            Zolang de voorraad strekt:{' '}
+            <a href={productPath(product.id)} class="font-bold underline">
+              {product.data.name}
+            </a>
+          </p>
+        ))}
+      </div>
+      <div class="mt-3 md:mt-0">
+        <DuoButton />
+        <UspList playersMin={playersMin} playersMax={playersMax} class="mt-6" />
+      </div>
+    </div>
   </section>
 
   <section class="section-y container-site grid gap-10 md:grid-cols-2">

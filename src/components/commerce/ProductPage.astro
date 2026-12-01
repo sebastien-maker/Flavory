@@ -29,7 +29,6 @@ import { FORMULAS, PREMIUM_MARK, SITE, absoluteUrl, formatPrice, pricePerPerson 
 import { COLOUR_STYLES, colourOf } from '@/lib/colour-choice';
 import { breadcrumbs, faqPage, product as productSchema, webPage } from '@/components/seo/schema';
 import LazyVideo from '@/components/ui/LazyVideo.astro';
-import PromoBanner from '@/components/ui/PromoBanner.astro';
 import redPoster from '@/assets/images/site/flavory-avond-rood-poster.jpg';
 import whitePoster from '@/assets/images/site/flavory-avond-wit-poster.jpg';
 import redPour from '@/assets/images/site/inschenken.jpg';
@@ -118,7 +117,9 @@ const bump = colourChoices(await getProducts())
   .filter((c) => c.product.id !== product.id)
   .flatMap(({ label, product: other }) => {
     const v = other.data.variants.find((x) => x.formula === 'Standaard' && x.available && !x.comingSoon);
-    return v ? [{ colour: label.toLowerCase(), product: other.id, price: v.price }] : [];
+    // "wit" for "neem er wit bij", "witte" for "het witte wijnspel".
+    const adjective = label === 'Wit' ? 'witte' : 'rode';
+    return v ? [{ colour: label.toLowerCase(), adjective, product: other.id, price: v.price }] : [];
   })[0];
 // The tile people choose most (PostHog, 20-25 Nov 2026: the Standaard box of the main duel).
 const popular = buyable.find((v) => v.formula === 'Standaard')?.id;
@@ -418,7 +419,8 @@ const schemaImages = await Promise.all(
       </ul>
     </div>
 
-    {/* Buy box: name, option list, price and button come first (mobile first) */}
+    {/* Buy box: the title zone holds only the title, the price and the rating, so the options and the buy button
+        come soon (mobile first). The intro, the promises and the price per person stand under the button. */}
     <div>
       <div class:list={['rounded-[var(--radius-card)] p-5 md:p-6', theme.zone]}>
         {data.badge && <p class="badge mb-2 inline-block bg-ink text-white">{data.badge}</p>}
@@ -439,20 +441,10 @@ const schemaImages = await Promise.all(
             {onSale && !endsAt && hurry && <span>{hurry}</span>}
           </p>
         )}
-        {initial && (
-          <p class="text-sm">
-            <span data-price-per-person data-players={data.playersMax}>
-              {pricePerPerson(initial.price, data.playersMax)}
-            </span>{' '}
-            per persoon met {data.playersMax} spelers
-          </p>
-        )}
         <a href="#reviews-title" class="title-rating">
           <Stars rating={SITE.rating.value} />
           <span><strong>{score}/5</strong> op {SITE.rating.source}</span>
         </a>
-        {data.intro && <p class="mt-3">{data.intro}</p>}
-        <UspList playersMin={data.playersMin} playersMax={data.playersMax} class="mt-4" />
       </div>
 
       <form
@@ -583,16 +575,14 @@ const schemaImages = await Promise.all(
         )}
         {data.stockNote && <p class="mt-3 text-sm text-muted">{data.stockNote}</p>}
 
-        {/* Running promotion: what the discount is, until when and what comes after, right above the button. */}
-        <PromoBanner class="mt-4 mb-0" />
-
         {bump && (
           <label class="order-bump">
             <input type="checkbox" name="bump" value={bump.product} data-price={bump.price} />
             <span>
-              <strong class="block">Gratis verzending? Neem er {bump.colour} bij.</strong>{' '}
-              Met 1 box betaal je {formatPrice(SITE.shipping.rate)} verzending. Vink aan voor het {bump.colour}e wijnspel
-              ({formatPrice(bump.price)}) en je verzending is gratis.
+              <strong>Neem er {bump.colour} bij, dan is je verzending gratis</strong>
+              <small>
+                Het {bump.adjective} wijnspel voor {formatPrice(bump.price)}. Zonder betaal je {formatPrice(SITE.shipping.rate)} verzending.
+              </small>
             </span>
           </label>
         )}
@@ -605,15 +595,25 @@ const schemaImages = await Promise.all(
         >
           {initial ? `In winkelmandje · ${formatPrice(initial.price)}` : soldOutLabel}
         </button>
+        <p class="mt-3 text-center text-sm text-muted">
+          Levering {SITE.shipping.minDays} à {SITE.shipping.maxDays} werkdagen. Verzending {formatPrice(SITE.shipping.rate)},
+          gratis vanaf {SITE.shipping.freeFromBoxes} boxen.
+        </p>
+        <UspList playersMin={data.playersMin} playersMax={data.playersMax} class="mt-5 text-sm" />
         {featured && (
-          <p class="mt-3 text-sm">
+          <p class="mt-5 border-t border-line pt-4 text-sm">
             <em>“{featured.title}”</em> · {featured.author}
           </p>
         )}
-        <p class="mt-3 text-sm">
-          Verzending {formatPrice(SITE.shipping.rate)}, gratis vanaf {SITE.shipping.freeFromBoxes} boxen. Levering{' '}
-          {SITE.shipping.minDays} à {SITE.shipping.maxDays} werkdagen.
-        </p>
+        {data.intro && <p class="mt-3 text-sm">{data.intro}</p>}
+        {initial && (
+          <p class="mt-3 text-sm">
+            <span data-price-per-person data-players={data.playersMax}>
+              {pricePerPerson(initial.price, data.playersMax)}
+            </span>{' '}
+            per persoon met {data.playersMax} spelers.
+          </p>
+        )}
         <p class="mt-3 text-xs text-muted">{SITE.ageNotice}</p>
       </form>
 

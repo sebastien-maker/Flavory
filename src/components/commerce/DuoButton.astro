@@ -3,30 +3,34 @@
 // The button carries no product data: the cart script (CartDrawer.astro) takes the two boxes from
 // /cart-upsell.json, the same small file the offer in the cart uses, and adds the ones not in the cart yet.
 // Renders nothing unless both boxes can be bought. Only the sale total: the box cards and tiles near it show the
-// discount, and the product page is close to its HTML budget.
+// discount. It is a filled pine block (global.css, .duo), so free shipping for two boxes cannot be missed.
 import { colourChoices, getProducts } from '@/lib/content';
-import { formatPrice } from '@/lib/site';
+import { SITE, formatPrice } from '@/lib/site';
 
 interface Props {
+  /** The offer has the full width of the page: from a tablet on the button stands to the right of the text. */
+  wide?: boolean;
   class?: string;
 }
 
-const { class: className } = Astro.props;
+const { wide = false, class: className } = Astro.props;
 const boxes = colourChoices(await getProducts()).flatMap(({ product }) => {
   const v = product.data.variants.find((x) => x.formula === 'Standaard' && x.available && !x.comingSoon);
   return v ? [v] : [];
 });
 const total = formatPrice(boxes.reduce((sum, v) => sum + v.price, 0));
-const classes = ['duo', className];
+const classes = ['duo', wide && 'duo-wide', className];
 ---
 
 {
   boxes.length === 2 && (
     <button type="button" data-add-duo class:list={classes}>
-      <span>
-        Rood én wit samen · {total}
-        <small>verzending gratis</small>
-      </span>
+      <span class="duo-tag">Gratis verzending</span>
+      <strong>Rood én wit samen</strong>
+      <small>
+        {total} voor de twee boxen. Je spaart {formatPrice(SITE.shipping.rate)} verzending uit.
+      </small>
+      <span class="duo-cta">Leg beide in je winkelmandje</span>
     </button>
   )
 }

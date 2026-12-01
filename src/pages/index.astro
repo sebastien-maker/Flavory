@@ -112,10 +112,10 @@ const audiences = [
     ),
   ]}
 >
-  <!-- Hero, after the premium look of realmadhoney.eu (preview, 25 Nov 2026), on cream since 30 Nov 2026 (Bart: no
-       black): a warm photo of the game at the table, the rating above the headline, one button with the price next
-       to it and three promises under it. During a promotion a small pine pill with the discount stands above the
-       headline. -->
+  <!-- Hero, after the premium look of realmadhoney.eu, on deep pine green in December 2026 (not black, not
+       cream): a warm photo of the game at the table, the rating above the headline, two buttons with the price
+       under them. During a promotion a small white pill with the discount stands above the headline. In the gift
+       season one line about Christmas closes the hero. The three promises stand with the boxes further down. -->
   <section class="hero-home" aria-labelledby="hero-title">
     <div class="hero-photo">
       <img
@@ -145,17 +145,15 @@ const audiences = [
           </a>
         )
       }
-      <!-- The game in six words (Sébastien, 25 Nov 2026); the second line names the product and both reasons to buy it. -->
+      <!-- The game in six words (Sébastien, 25 Nov 2026); one short second line names the product. The hero holds
+           little text on purpose (Sébastien, 1 Dec 2026: "héél druk met veel copy"): no paragraph, no list. -->
       <h1 id="hero-title" class="hero-title">
         <span class="block">Twee wijnen.</span>
         <span class="block">Geen etiket.</span>
         <span class="block">Eén winnaar.</span>
-        {/* Until the holidays (Sébastien, 25 Nov 2026). Afterwards: "Het wijnspel dat van elke tafel een wedstrijd maakt." */}
-        <span class="hero-sub">Het wijnspel voor je volgende avond. Of onder de kerstboom.</span>
+        {/* What you get out of it, not what it is (Sébastien, 1 Dec 2026: "meer aspirational"). */}
+        <span class="hero-sub">Het wijnspel voor avonden die bijblijven.</span>
       </h1>
-      <p class="hero-lead">
-        Twee flessen wijn zonder etiket, een spel en je vrienden aan tafel. Proef blind en raad welke wijn welke is.
-      </p>
       <!-- Two buttons, white and red, straight to the product page (Sébastien, 25 Nov 2026). The colour of a button
            follows the wine, the one exception to "one primary button" in docs/design-richtlijnen.md. -->
       <div class="hero-buy">
@@ -174,7 +172,16 @@ const audiences = [
         </strong>{' '}
         met twee flessen wijn erbij
       </p>
-      <UspList playersMin={playersMin} playersMax={playersMax} class="mt-6" />
+      {
+        SITE.giftSeason === 'kerst' && SITE.giftDeadline && (
+          <a href="/cadeau/kerstcadeau/" class="xmas-note">
+            <span class="usp-icon i-cadeau" aria-hidden="true" />
+            <span>
+              Kerstcadeau? <u>Bestel voor {SITE.giftDeadline}</u>, op tijd onder de boom.
+            </span>
+          </a>
+        )
+      }
     </div>
   </section>
 
@@ -188,19 +195,19 @@ const audiences = [
         Flavory is een Belgisch wijnspel voor {playersMin} tot {playersMax} spelers. Je proeft twee meegeleverde wijnen
         blind en ontdekt met quizvragen welke welke is. Geen wijnkennis nodig.
       </p>
-      <ol class="step-cards">
+      <ol class="photo-cards">
         {
           steps.map((step, i) => (
-            <li class="step-card">
+            <li class="photo-card">
               <Image
                 src={step.photo}
                 alt={step.alt}
                 widths={[360, 540, 720]}
                 sizes="(min-width: 768px) 30vw, calc(100vw - 2rem)"
-                class="step-card-img"
+                class="photo-card-img"
               />
-              <div class="step-card-text">
-                <span class="step-card-number" aria-hidden="true">
+              <div class="photo-card-text">
+                <span class="photo-card-number" aria-hidden="true">
                   {i + 1}
                 </span>
                 <h3 class="text-[1.375rem] leading-tight font-bold">
@@ -225,8 +232,8 @@ const audiences = [
   <!-- Why the game and not a bottle or a course: the comparison table, right before the choice. -->
   <Compare />
 
-  <!-- Kies je box: the two boxes cut free on white cards, straight into the cart. Red and white together for free
-       shipping, and the three promises under it. -->
+  <!-- Kies je box: the two boxes with the lead photo of their product page, straight into the cart. Under them
+       the offer for red and white together (free shipping), and the three promises. -->
   <section id="kies-je-box" class="section-y scroll-mt-24 bg-cream" aria-labelledby="boxen-title">
     <div class="container-site max-w-3xl">
       <p class="eyebrow text-center">Kies je duel</p>
@@ -235,7 +242,7 @@ const audiences = [
         Elke box heeft twee flessen wijn (75 cl) in zakjes A en B en alles om het spel te spelen.
       </p>
       <BoxPick products={allProducts} quickAdd class="mt-6" />
-      <DuoButton class="mt-3" />
+      <DuoButton wide class="mt-3" />
       <UspList playersMin={playersMin} playersMax={playersMax} class="mx-auto mt-6 w-fit" />
     </div>
   </section>

@@ -55,8 +55,9 @@ export const SITE = {
   // Seasonal block on /cadeau/. Empty means no block at all. Set a season and the last order day
   // together, for example 'kerst' and 'maandag 22 december'.
   // During the Black Friday campaign `giftDeadline` is also the last order day for Christmas on /black-friday/.
-  giftSeason: '' as '' | 'kerst' | 'moederdag' | 'vaderdag',
-  giftDeadline: '',
+  // Kerst 2026 (Sébastien, 1 Dec 2026): "bestel voor 20/12". The text reads "bestel voor {giftDeadline}".
+  giftSeason: 'kerst' as '' | 'kerst' | 'moederdag' | 'vaderdag',
+  giftDeadline: '20 december',
   // Campaign. Empty means none: /black-friday/ then says the promotion is over.
   // 'blackfriday-soon': /black-friday/ announces the promotion, without price or percentage, with the sign-up
   // form of the Black Friday list (Netlify Forms, "black-friday-lijst"). The announcement bar does not change.
@@ -174,7 +175,7 @@ export const BUSINESS_PRICES = {
 
 // Explanation shown under the option list on product pages.
 export const FORMULAS = {
-  Standaard: 'Twee heerlijke wijnen die het verschil duidelijk laten proeven',
+  Standaard: 'Twee heerlijke wijnen met een duidelijk verschil',
   Premium: 'Twee duurdere wijnen met meer diepgang',
 } as const;
 // Small star next to "Premium" on tiles and cards: a touch more shine, nothing louder.

@@ -1,7 +1,6 @@
 ---
-// The running promotion (SITE.campaign) as one light band: "NU" and the discount in a red block, what it is,
-// until when and what comes after. Used above the box cards and right above the buy button on a product page.
-// Renders nothing when no promotion runs.
+// The running promotion (SITE.campaign) as one slim white pill: the discount in a small red block, what it is
+// and until when. Used above the box cards. Renders nothing when no promotion runs.
 import { SITE } from '@/lib/site';
 import Countdown from '@/components/ui/Countdown.astro';
 
@@ -23,25 +22,21 @@ const extra = compact ? 'max-md:hidden' : undefined;
 {
   active && (
     <Tag href={href} class:list={['bf-banner', className]}>
-      {badge ? (
-        <strong class="bf-figure">
-          <span class="bf-now">NU</span>
-          {badge}
-        </strong>
-      ) : (
-        <span class="bf-dot" aria-hidden="true" />
-      )}
+      {badge ? <strong class="bf-pct">{badge}</strong> : <span class="bf-dot" aria-hidden="true" />}
       <span class="min-w-0">
-        <strong class="bf-title">{(badge && title) || offer}</strong>
-        {!endDate && hurry && <span class="mt-0.5 block text-sm text-balance md:text-base">{hurry}</span>}
+        <strong>{(badge && title) || offer}</strong>
+        {!endDate && hurry && <span class={extra}> · {hurry}</span>}
         {endDate && (
-          <span class="mt-0.5 block text-sm text-balance md:text-base">
-            Tot en met {endDate}{after && <span class={extra}>. {after}</span>}
+          <span>
+            {' '}
+            · tot en met {endDate}
+            {after && <span class={extra}>. {after}</span>}
           </span>
         )}
         {endsAt && (
-          <span class:list={['block min-h-5 text-sm font-bold first-letter:uppercase md:min-h-6 md:text-base', extra]}>
-            <Countdown endsAt={endsAt} fallback="" />
+          <span class:list={['font-bold', extra]}>
+            {' '}
+            · <Countdown endsAt={endsAt} fallback="" />
           </span>
         )}
       </span>

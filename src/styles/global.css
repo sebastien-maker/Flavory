@@ -75,6 +75,8 @@
   /* December (Bart, 30 Nov 2026): one deep pine green next to the brand red, instead of black. A touch of the
      season in the colours only, no baubles or trees. */
   --color-pine: #1f4a3a;
+  /* Warm champagne for one line of text on the pine hero (December). */
+  --color-champagne: #ecd9ae;
 
   --font-sans: 'Montserrat', 'Montserrat Fallback', system-ui, sans-serif;
   --font-display: 'TheSans', 'TheSans Fallback', system-ui, sans-serif;
@@ -162,11 +164,12 @@
   .btn-outline {
     @apply btn border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white;
   }
-  /* Home hero: the photo of the game at the table on cream (Bart, 30 Nov 2026: no black, softer). On a phone the
-     photo stands on top and fades into cream, the text follows; from a tablet the photo fills the right 60% and
-     fades to the left. */
+  /* Home hero on deep pine green (December 2026): not black (Bart), not cream (Sébastien). On a phone the photo
+     of the game at the table stands on top and fades into the green, the text follows in white; from a tablet the
+     photo fills the right 60% and fades to the left. */
   .hero-home {
-    @apply relative overflow-hidden bg-cream text-ink;
+    @apply relative overflow-hidden text-white;
+    background: linear-gradient(to bottom, var(--color-pine), #163a2d);
   }
   .hero-photo {
     @apply relative aspect-[16/10] w-full md:absolute md:inset-y-0 md:right-0 md:aspect-auto md:w-[60%];
@@ -178,21 +181,24 @@
     content: '';
     position: absolute;
     inset: 0;
-    background: linear-gradient(to bottom, transparent 50%, var(--color-cream));
+    background: linear-gradient(to bottom, transparent 45%, var(--color-pine));
   }
   @media (width >= 48rem) {
+    .hero-home {
+      background: linear-gradient(to right, var(--color-pine), #163a2d);
+    }
     .hero-photo::after {
       background: linear-gradient(
         to right,
-        var(--color-cream),
-        rgb(250 244 237 / 0.8) 10%,
-        rgb(250 244 237 / 0.3) 26%,
-        transparent 44%
+        var(--color-pine),
+        rgb(31 74 58 / 0.85) 10%,
+        rgb(31 74 58 / 0.35) 28%,
+        transparent 48%
       );
     }
   }
   .hero-copy {
-    @apply relative -mt-10 pb-12 md:mt-0 md:flex md:min-h-[38rem] md:flex-col md:justify-center md:py-16;
+    @apply relative -mt-10 pb-10 md:mt-0 md:flex md:min-h-[40rem] md:flex-col md:justify-center md:py-16;
   }
   .hero-copy > * {
     @apply md:max-w-[34rem];
@@ -201,17 +207,14 @@
     @apply inline-flex items-center gap-2 text-sm hover:underline;
   }
   .hero-promo {
-    @apply mt-4 flex w-fit items-center gap-3 rounded-full bg-pine py-1.5 pr-4 pl-1.5 text-sm font-bold text-white hover:bg-pine/90;
+    @apply mt-4 flex w-fit items-center gap-3 rounded-full bg-white py-1.5 pr-4 pl-1.5 text-sm font-bold text-ink hover:bg-cream;
   }
   .hero-title {
     @apply mt-4 font-display text-[2.25rem] leading-[1.05] md:text-[3.5rem];
   }
   .hero-sub {
-    @apply mt-3 block font-sans text-[1.375rem] leading-tight font-bold text-pine;
-  }
-  /* On a phone the second line of the title says it all, so the buttons stay on the first screen. */
-  .hero-lead {
-    @apply mt-4 text-lg leading-snug text-muted max-md:hidden;
+    @apply mt-3 block font-sans text-lg leading-snug font-bold md:text-[1.375rem];
+    color: var(--color-champagne);
   }
   .hero-buy {
     @apply mt-6 grid grid-cols-2 gap-3 md:flex md:gap-4;
@@ -219,16 +222,30 @@
   .hero-buy .btn {
     @apply md:min-w-44;
   }
+  .hero-home .price-old {
+    color: rgb(255 255 255 / 0.7);
+  }
+  /* December: one line about giving the game for Christmas, under a thin line at the foot of the hero. */
+  .xmas-note {
+    @apply mt-5 flex w-fit items-center gap-2.5 text-sm leading-snug;
+    color: var(--color-champagne);
+  }
+  .xmas-note u {
+    @apply font-bold underline-offset-2;
+  }
   /* "Meest gekozen" on the option tile people pick most (product page). */
   .tile-tag {
     @apply ml-2 inline-block rounded-full bg-ink px-2 py-0.5 align-middle text-sm leading-none font-bold text-white;
   }
   /* Order bump right above the buy button: tick the other colour, shipping becomes free. */
   .order-bump {
-    @apply mt-4 flex cursor-pointer items-start gap-3 rounded-xl border-2 border-dashed border-ink/40 bg-white p-3 text-sm has-[:checked]:border-solid has-[:checked]:border-ink;
+    @apply mt-3 flex cursor-pointer items-center gap-3 rounded-xl border border-line bg-white px-4 py-3 text-sm leading-snug hover:border-ink has-[:checked]:border-ink has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-ink)];
   }
   .order-bump input {
-    @apply mt-0.5 size-5 shrink-0 accent-ink;
+    @apply size-5 shrink-0 accent-ink;
+  }
+  .order-bump small {
+    @apply block text-sm text-muted;
   }
   /* Small label above a section title (home page preview). */
   .eyebrow {
@@ -330,25 +347,25 @@
     @apply space-y-3 pb-5;
   }
   /* Photo cards with the text on a deep pine fade at the bottom: the steps and the audiences on the home page. */
-  .step-cards,
+  .photo-cards,
   .audience-cards {
     @apply mt-8 grid gap-4 md:grid-cols-3 md:gap-6;
   }
-  .step-card,
+  .photo-card,
   .audience-card {
     @apply relative overflow-hidden rounded-[var(--radius-card)] bg-pine text-white;
   }
-  .step-card-img,
+  .photo-card-img,
   .audience-card-img {
     @apply aspect-[4/3] w-full object-cover md:aspect-[4/5];
   }
-  .step-card-text,
+  .photo-card-text,
   .audience-card-text {
     @apply absolute inset-x-0 bottom-0 p-5 pt-16;
     background: linear-gradient(to top, rgb(20 50 39 / 0.92), rgb(20 50 39 / 0.6) 55%, transparent);
   }
-  .step-card-number {
-    @apply mb-2 flex size-9 items-center justify-center rounded-full bg-brand font-bold text-white;
+  .photo-card-number {
+    @apply mb-2 flex size-9 items-center justify-center rounded-full bg-white font-bold text-pine;
   }
   .audience-card a {
     @apply text-white;
@@ -375,13 +392,38 @@
   .i-garantie {
     --icon: url('/images/icons/garantie.svg');
   }
+  .i-cadeau {
+    --icon: url('/images/icons/cadeau.svg');
+  }
   /* The duo button (DuoButton.astro): red and white together. Classes here, not in the markup: the product page
      is close to its HTML budget. */
   .duo {
-    @apply btn w-full border-2 border-ink bg-transparent text-ink hover:bg-ink hover:text-white;
+    @apply grid w-full cursor-pointer gap-x-4 rounded-[var(--radius-card)] bg-pine p-5 text-left text-white transition-colors hover:bg-[#1a4032] disabled:opacity-70;
+  }
+  .duo-tag {
+    @apply mb-2 w-fit rounded-full px-2.5 py-1 text-sm leading-none font-bold text-pine;
+    background: var(--color-champagne);
+  }
+  .duo strong {
+    @apply font-display text-[1.375rem] leading-tight;
   }
   .duo small {
-    @apply block text-sm font-normal;
+    @apply mt-1 block text-base font-normal text-white/85;
+  }
+  .duo-cta {
+    @apply mt-4 flex min-h-12 items-center justify-center rounded-full bg-white px-6 font-bold text-pine;
+  }
+  /* Where the offer has the full width of the page (home page), the button stands to the right from a tablet on. */
+  @media (width >= 48rem) {
+    .duo-wide {
+      @apply grid-cols-[1fr_auto] items-center px-6;
+    }
+    .duo-wide .duo-tag {
+      @apply col-span-2;
+    }
+    .duo-wide .duo-cta {
+      @apply col-start-2 row-span-2 row-start-2 mt-0;
+    }
   }
   /* Price, discount and time left under the title of a product page, then the rating (first screen of a phone). */
   .title-price {
@@ -403,19 +445,9 @@
   .h1 {
     font-size: var(--text-h1);
   }
-  /* Promotion band (PromoBanner.astro): white with a thin line, the discount in a small red block. */
+  /* Promotion line (PromoBanner.astro): one slim white pill with the discount in a small red block. */
   .bf-banner {
-    @apply mb-3 flex items-center gap-3 rounded-xl border border-line bg-white p-2.5 text-ink md:mb-4 md:gap-4 md:p-3.5;
-  }
-  /* "NU" above the discount in large figures. */
-  .bf-figure {
-    @apply shrink-0 rounded-lg bg-brand px-2 py-1.5 text-center text-[1.75rem] leading-none font-bold text-white md:px-3.5 md:py-2.5 md:text-[2.25rem];
-  }
-  .bf-now {
-    @apply mb-1 block text-sm leading-none md:text-lg md:leading-none;
-  }
-  .bf-title {
-    @apply block text-lg leading-tight md:text-[1.375rem];
+    @apply mb-3 inline-flex w-fit max-w-full items-center gap-2.5 rounded-full border border-line bg-white py-1.5 pr-4 pl-1.5 text-sm leading-tight text-ink;
   }
   .bf-dot {
     @apply size-3 shrink-0 rounded-full bg-brand;
@@ -435,15 +467,6 @@
   /* Small label with the discount on a box card or next to a price. */
   .bf-badge {
     @apply rounded-full bg-brand px-2.5 py-1 text-sm leading-none font-bold text-white;
-  }
-  /* The Black Friday drawing, stuck on the top left corner of the hero photo like a sticker. */
-  .bf-sticker {
-    position: absolute;
-    top: -0.75rem;
-    left: -0.5rem;
-    width: 32%;
-    height: auto;
-    rotate: -8deg;
   }
   /* The discount as a small red block in a sentence. */
   .bf-pct {
@@ -472,15 +495,21 @@
   .nav-pill.nav-pill-dark {
     @apply border-white text-white hover:bg-white hover:text-ink;
   }
+  /* Shop: short links under the title, as quiet outlined pills. */
+  .shop-links {
+    @apply mt-4 flex flex-wrap gap-2;
+  }
+  .shop-links a {
+    @apply inline-flex min-h-11 items-center rounded-full border border-ink/25 bg-white px-3 text-sm font-bold hover:border-ink;
+  }
   /* Box card in a hero (BoxPick.astro): photo, name, price and one button. */
   .box-pick {
-    @apply relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-white text-ink;
+    @apply relative flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] bg-white text-ink shadow-sm ring-1 ring-line;
   }
-  /* The product without background: it stands free on the card, with a shadow under it. Lower on a phone,
-     so the price and the button come sooner. */
+  /* The lead photo of the product page fills the top of the card. Lower on a phone, so the price and the
+     button come sooner. */
   .box-pick-img {
-    @apply aspect-[4/3] w-full object-contain p-2 md:aspect-square;
-    filter: drop-shadow(0 0.5rem 0.75rem rgb(0 0 0 / 0.18));
+    @apply aspect-[4/3] w-full object-cover;
   }
   .h2 {
     font-size: var(--text-h2);

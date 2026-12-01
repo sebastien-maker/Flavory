@@ -66,13 +66,15 @@ export const SITE = {
   // Fill in together with campaign = 'blackfriday'. When the discount changes (a new step of the promotion),
   // change these values together with the sale prices in WooCommerce.
   // Week after Black Friday (Bart, 28 Nov 2026): 10% from Monday 30 November to Sunday 6 December.
+  // From 1 Dec 2026 without the words "Black Friday" (Sébastien): the bar and the home pill link to the boxes,
+  // /black-friday/ stays online for next year but is no longer linked.
   blackFriday: {
     // The promotion in one sentence, for example 'Black Friday: 20% korting op het wijnspel'.
     // This is the only place where the discount is named in words.
-    offer: 'Na Black Friday nog 10% korting op het wijnspel' as string,
+    offer: '10% korting op het wijnspel' as string,
     // Heading next to the discount in the promotion band and in the pill on the home page, for example
     // 'Black Friday-korting'. It names no figure: the badge stands next to it.
-    title: 'Korting na Black Friday' as string,
+    title: 'Korting op het wijnspel' as string,
     // Last day of this discount in words, for example 'maandag 30 november'. Empty: no date anywhere, and
     // `hurry` stands where the date would be (Sébastien, 25 Nov 2026: no dates on the site or in the ads).
     endDate: '' as string,
@@ -121,7 +123,6 @@ export const FOOTER_NAV = [
     links: [
       { href: '/hoe-werkt-het/', label: 'Hoe werkt het?' },
       { href: '/cadeau/', label: 'Cadeau' },
-      { href: '/black-friday/', label: 'Black Friday' },
       { href: '/over-flavory/', label: 'Over Flavory' },
       { href: '/reviews/', label: 'Reviews' },
       { href: '/blog/', label: 'Blog' },

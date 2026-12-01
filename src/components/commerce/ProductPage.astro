@@ -5,7 +5,6 @@ import { marked } from 'marked';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Stars from '@/components/ui/Stars.astro';
-import Countdown from '@/components/ui/Countdown.astro';
 import Faq from '@/components/ui/Faq.astro';
 import Price from './Price.astro';
 import { SHORT_STEPS } from '@/lib/steps';
@@ -106,10 +105,6 @@ const name = partial ? title : data.name;
 // One short review next to the buy button; the three full ones stay in the Reviews section.
 const featured = (await getEntry('reviews', 'nele'))?.data;
 const score = String(SITE.rating.value).replace('.', ',');
-// The discount label and the time left under the title, only while the promotion runs and the box is on sale.
-const { endsAt, endDate, hurry } = SITE.blackFriday;
-const onSale =
-  SITE.campaign === 'blackfriday' && !!initial?.regularPrice && initial.regularPrice > initial.price;
 // Order bump above the button (after realmadhoney.eu): the Standaard box of the other colour, which also makes
 // shipping free. The cart script adds it from /cart-upsell.json when the box is ticked.
 const bump = colourChoices(await getProducts())
@@ -226,8 +221,9 @@ const lead = leadPhoto && {
 // The page follows the colour of the wine: title zone, chosen option and buy button.
 const colour = colourOf(data.category.id);
 const theme = COLOUR_STYLES[colour];
-// The lead photo stays first (Sébastien, 1 Dec 2026: "die foto op de kist is het beste"), with two lines of real
-// text on it that name what you buy, like the step photos after it. No other photos were added.
+// The lead photo stays first (Sébastien, 1 Dec 2026: "die foto op de kist is het beste"), laid out as a poster
+// (global.css, .poster): the photo a little smaller and fading into its own background colour, the line of the brand
+// above it and what comes with the game in a pill at the foot. Real text, no other photos.
 const slides = [
   ...(lead ? [lead, ...stepSlides] : []),
   { kind: 'image' as const, label: cover.alt, step: undefined, ...cover },
@@ -317,7 +313,7 @@ const schemaImages = await Promise.all(
           aria-label="Productfoto's"
         >
           {slides.map((slide, i) => (
-            <li id={`foto-${i + 1}`}>
+            <li id={`foto-${i + 1}`} class:list={[i === 0 && lead && ['poster', colour === 'Wit' && 'poster-light']]}>
               {slide.kind === 'video' ? (
                 <LazyVideo
                   src={clip.src}
@@ -339,10 +335,16 @@ const schemaImages = await Promise.all(
                 />
               )}
               {i === 0 && lead && (
-                <p class="gallery-note">
-                  <span>In elke box</span>
-                  <strong>Het spel + 2 flessen wijn</strong>
-                </p>
+                <>
+                  <p class="poster-top">
+                    <span>Het wijnspel</span>
+                    <strong>
+                      Twee wijnen. Geen etiket. <br />
+                      Eén winnaar.
+                    </strong>
+                  </p>
+                  <p class="poster-strip">Met 2 flessen wijn (75 cl)</p>
+                </>
               )}
               {slide.kind === 'image' && slide.step && (
                 <div class="gallery-step">
@@ -432,8 +434,9 @@ const schemaImages = await Promise.all(
       </ul>
     </div>
 
-    {/* Buy box: the title zone says what it is (one sentence, three facts), then the price and the rating. The
-        options and the buy button follow; the guarantee, the intro and the price per person stand under the button. */}
+    {/* Buy box: the title zone says what it is (one sentence, three facts) and closes with the rating. The options
+        with their prices and the buy button follow; the guarantee, the intro and the price per person stand under
+        the button. */}
     <div>
       <div class:list={['rounded-[var(--radius-card)] p-5 md:p-6', theme.zone]}>
         {data.badge && <p class="badge mb-2 inline-block bg-ink text-white">{data.badge}</p>}
@@ -448,24 +451,12 @@ const schemaImages = await Promise.all(
           <li><i class="usp-icon i-spelers" />{data.playersMin} tot {data.playersMax} spelers</li>
           <li><i class="usp-icon i-tijd" />60 tot 90 minuten</li>
         </ul>
-        {/* The price, the discount with the time left, and the rating. */}
-        {initial && (
-          <p class="title-price">
-            <span data-title-price>
-              <Price price={initial.price} regularPrice={initial.regularPrice} />
-            </span>
-            {onSale && (
-              <span class="bf-badge" data-saving>
-                Je bespaart {formatPrice((initial.regularPrice ?? 0) - initial.price)}
-              </span>
-            )}
-            {onSale && endsAt && <Countdown endsAt={endsAt} fallback={`tot en met ${endDate}`} />}
-            {onSale && !endsAt && hurry && <span>{hurry}</span>}
-          </p>
-        )}
+        {/* No price here (Sébastien, 1 Dec 2026): the option tiles carry the prices, the regular one struck through
+            in red, and the buy button names the total. The rating closes the zone, a little larger. */}
         <a href="#reviews-title" class="title-rating">
-          <Stars rating={SITE.rating.value} />
-          <span><strong>{score}/5</strong> op {SITE.rating.source}</span>
+          <Stars rating={SITE.rating.value} class="text-xl" />
+          <strong>{score}/5</strong>
+          <span>uit {SITE.rating.count} reviews op Google</span>
         </a>
       </div>
 
@@ -866,9 +857,6 @@ const schemaImages = await Promise.all(
   const perPerson = document.querySelector<HTMLElement>('[data-price-per-person]');
   const players = Number(perPerson?.dataset.players);
   const stickyButton = document.querySelector<HTMLButtonElement>('[data-sticky-button]');
-  // The price under the title (first screen of a phone) and what the discount saves.
-  const titlePrice = document.querySelector<HTMLElement>('[data-title-price]');
-  const saving = document.querySelector<HTMLElement>('[data-saving]');
   // Order bump: the box of the other colour, ticked or not. Its price counts in the buttons.
   const bumpBox = form?.querySelector<HTMLInputElement>('input[name="bump"]');
 
@@ -890,11 +878,6 @@ const schemaImages = await Promise.all(
     if (perPerson && players) perPerson.textContent = pricePerPerson(price, players);
     const total = price + (bumpBox?.checked ? Number(bumpBox.dataset.price) || 0 : 0);
     button.textContent = `In winkelmandje · ${formatPrice(total)}`;
-    if (titlePrice) renderPrice(titlePrice, price, regularPrice);
-    if (saving) {
-      saving.hidden = !regularPrice || regularPrice <= price;
-      if (regularPrice) saving.textContent = `Je bespaart ${formatPrice(regularPrice - price)}`;
-    }
     // The sticky bar is what a phone shows first: during a promotion it carries the struck-through price too.
     if (stickyButton) {
       const label = document.createElement('span');

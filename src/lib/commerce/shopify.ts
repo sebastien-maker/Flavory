@@ -1,5 +1,5 @@
-// Shopify test (branch preview/shopify): price, stock and checkout through the Shopify Storefront API.
-// Only active when PUBLIC_COMMERCE = "shopify" (netlify.toml, deploy previews of this branch). The store domain
+// Price, stock and checkout through the Shopify Storefront API (live from 1 Dec 2026).
+// Active when PUBLIC_COMMERCE = "shopify" (netlify.toml). The store domain
 // and the public Storefront access token (Headless channel) come from Netlify environment variables; the public
 // token is meant for browsers, the private one never leaves Shopify.
 // In this mode the build puts each variant's shopifyVariantId in the wooId slot (src/lib/content.ts), so the

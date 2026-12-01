@@ -41,7 +41,7 @@ const variant = z.object({
   ),
   // WooCommerce product ID: checkout, live price and stock. The CMS saves an empty field as null.
   wooId: z.preprocess((v) => (v === null ? undefined : v), z.number().int().positive().optional()),
-  // Shopify variant ID, for the Shopify test (PUBLIC_COMMERCE = "shopify"). Empty field = null in the CMS.
+  // Shopify variant ID: checkout, live price and stock when PUBLIC_COMMERCE = "shopify". Empty field = null in the CMS.
   shopifyVariantId: z.preprocess((v) => (v === null ? undefined : v), z.number().int().positive().optional()),
   // Links the option to one of the product's `descriptions`.
   group: z.string(),

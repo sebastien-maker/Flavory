@@ -68,6 +68,11 @@ let wooStock: Promise<Map<number, WooStock>> | undefined;
 // On the Shopify test (PUBLIC_COMMERCE = "shopify") the same happens with Shopify variant IDs.
 function loadWooStock(ids: number[]): Promise<Map<number, WooStock>> {
   const shopify = COMMERCE === 'shopify';
+  // Shopify without its domain or token would publish a site where nobody can check out: stop the build
+  // instead, so Netlify keeps the last good deploy online.
+  if (shopify && !shopifyReady) {
+    throw new Error('PUBLIC_COMMERCE is "shopify" but PUBLIC_SHOPIFY_STORE_DOMAIN or PUBLIC_SHOPIFY_STOREFRONT_TOKEN is missing');
+  }
   if ((shopify ? !shopifyReady : !WOO_URL) || ids.length === 0) return Promise.resolve(new Map());
   const source = shopify ? 'shopify' : 'woocommerce';
   wooStock ??= (async () => {

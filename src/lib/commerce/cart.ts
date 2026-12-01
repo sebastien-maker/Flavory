@@ -1,5 +1,6 @@
 // Client-side cart state (localStorage). Framework-free to keep JS small (rule 8).
 // Checkout is delegated to a provider (src/lib/commerce/checkout.ts).
+import { COMMERCE } from './stock';
 import type { WooStock } from './woo';
 
 export interface CartLine {
@@ -11,7 +12,7 @@ export interface CartLine {
   image: string;
   url: string;
   quantity: number;
-  /** WooCommerce product ID used at checkout. */
+  /** ID used at checkout: the WooCommerce product ID, or the Shopify variant ID when PUBLIC_COMMERCE = "shopify". */
   wooId?: number | undefined;
 }
 
@@ -19,11 +20,25 @@ const KEY = 'flavory-cart-v1';
 const EVENT = 'flavory:cart';
 export const MAX_QTY = 20;
 
+// Carts saved before the switch to Shopify (1 Dec 2026) hold WooCommerce IDs, which Shopify refuses at checkout.
+// They get the Shopify variant ID of the same box (see shopifyVariantId in src/content/products). Can go in 2027.
+const WOO_TO_SHOPIFY: Record<number, number> = {
+  15718: 56144050651475,
+  2842: 56144050684243,
+  13647: 56144050717011,
+  19757: 56144051241299,
+  7361: 56144051274067,
+};
+
 function read(): CartLine[] {
   try {
     const raw = localStorage.getItem(KEY);
     const parsed: unknown = raw ? JSON.parse(raw) : [];
-    return Array.isArray(parsed) ? (parsed as CartLine[]) : [];
+    const lines = Array.isArray(parsed) ? (parsed as CartLine[]) : [];
+    if (COMMERCE === 'shopify') {
+      for (const line of lines) if (line.wooId && WOO_TO_SHOPIFY[line.wooId]) line.wooId = WOO_TO_SHOPIFY[line.wooId];
+    }
+    return lines;
   } catch {
     return [];
   }

@@ -425,14 +425,17 @@
   .guarantee-line {
     @apply mt-4 flex items-center justify-center gap-2 text-sm;
   }
-  /* First slide of the product gallery: the box and its two bottles cut free on the tint of the wine, with one
-     line of real text that names what you buy. */
-  [data-gallery-track] > .gallery-pack > img {
-    @apply object-contain p-[7%] pb-[14%];
-    filter: drop-shadow(0 0.75rem 1rem rgb(0 0 0 / 0.16));
+  /* Product gallery, first photo: two lines of real text that name what you buy, white on a dark fade at the foot
+     of the photo, like the step photos after it (.gallery-step). */
+  .gallery-note {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 px-4 pt-10 pb-4 text-white md:px-6 md:pt-14 md:pb-6;
+    background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.82));
   }
-  .gallery-pack > p {
-    @apply absolute bottom-3 left-1/2 z-10 -translate-x-1/2 rounded-full bg-white px-3.5 py-1.5 text-sm font-bold whitespace-nowrap shadow-sm;
+  .gallery-note > span {
+    @apply block text-sm font-bold;
+  }
+  .gallery-note > strong {
+    @apply mt-1 block text-[1.375rem] leading-tight md:text-[1.75rem];
   }
   /* Step titles on the photo cards, also where the markup carries no classes (product page). */
   .photo-card-text h3 {
@@ -632,8 +635,15 @@
   details[open] > .faq-summary .faq-icon {
     rotate: 45deg;
   }
+  /* The row of thumbnails under the gallery, from a tablet on. Classes here, not on each item (HTML budget). */
+  .thumbs {
+    @apply mt-3 hidden gap-2 overflow-x-auto pb-1 md:flex;
+  }
+  .thumbs > li {
+    @apply shrink-0;
+  }
   .thumb {
-    @apply block overflow-hidden rounded-lg ring-2 ring-transparent hover:ring-brand;
+    @apply relative block overflow-hidden rounded-lg ring-2 ring-transparent hover:ring-brand;
   }
   .thumb[aria-current='true'] {
     @apply ring-brand;

@@ -11,6 +11,8 @@ interface ImportMetaEnv {
   readonly PUBLIC_SHOPIFY_STORE_DOMAIN?: string;
   /** Public Storefront API access token of the Headless channel (Netlify environment variable). */
   readonly PUBLIC_SHOPIFY_STOREFRONT_TOKEN?: string;
+  /** Numeric ID of the Shopify shop (netlify.toml); with it, visits are reported to Shopify analytics. */
+  readonly PUBLIC_SHOPIFY_SHOP_ID?: string;
   /** WooCommerce shop URL (checkout, price and stock). */
   readonly PUBLIC_WOO_URL?: string;
 }

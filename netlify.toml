@@ -13,6 +13,10 @@
   # Back to WooCommerce: set both lines to "woocommerce".
   PUBLIC_COMMERCE = "shopify"
   PUBLIC_CHECKOUT_PROVIDER = "shopify"
+  # The numeric ID of the Shopify shop (public: it is in every Shopify page). With it the site reports page views,
+  # product views and add-to-cart to Shopify analytics after analytics consent, so Shopify's reports and Live View
+  # count the visitors of flavory.wine (src/lib/commerce/shopify-analytics.ts). Remove the line to switch that off.
+  PUBLIC_SHOPIFY_SHOP_ID = "98674737491"
 
 # PostHog (EU) through our own domain, so ad blockers and tracking protection miss fewer events.
 [[redirects]]

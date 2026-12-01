@@ -1,0 +1,11 @@
+---
+// Reports page views to Shopify analytics after analytics consent, so Shopify's reports and Live View count the
+// visitors of flavory.wine (src/lib/commerce/shopify-analytics.ts). Bundled, so it stays out of the HTML budget
+// and never blocks rendering (rule 8).
+---
+
+<script>
+  import { initShopifyAnalytics } from '@/lib/commerce/shopify-analytics';
+
+  initShopifyAnalytics();
+</script>

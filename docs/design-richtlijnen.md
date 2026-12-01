@@ -94,6 +94,6 @@ Geldt alleen zolang `SITE.campaign` in `src/lib/site.ts` op `blackfriday` staat,
 ## Rust op de schermen waar je kiest
 
 - De hero van de homepage draagt weinig tekst: de score, de titel met één korte tweede regel, de twee knoppen, de prijs en in het cadeauseizoen één kerstregel. Geen alinea en geen lijst (Sébastien, 1 december 2026).
-- De shop opent als een winkel, met weinig tekst: de titel, één regel, dan de boxen met foto, prijs en koopknop. Geen gecentreerde tekst. Een sfeerfoto volgt. De lange antwoorden staan eronder dichtgeklapt, één tegelijk open; ze staan in de HTML, dus zoekmachines lezen ze.
+- De shop opent als een winkel, met weinig tekst: de titel, één regel, dan de boxen met foto, prijs en koopknop. Geen gecentreerde tekst. Vanaf tablet staat "Rood én wit samen" als derde kaart in dezelfde rij, even hoog, met beide dozen waar de andere kaarten hun foto hebben. Een sfeerfoto volgt. De lange teksten staan helemaal onderaan de pagina, klein en in twee kolommen.
 - Op de productpagina staan in de titelzone alleen de titel, de prijs en de score. De intro, de drie beloftes en de prijs per persoon staan onder de koopknop.
 - Fotokaarten hebben geen wit kader: de foto vult de kaart.

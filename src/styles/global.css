@@ -429,6 +429,36 @@
   .duo-cta {
     @apply mt-4 flex min-h-12 items-center justify-center rounded-full bg-white px-6 font-bold text-pine;
   }
+  .duo-shot {
+    display: none;
+  }
+  /* In one row with the box cards (shop): from a tablet on a card of the same height. Both boxes stand where the
+     cards have their photo, the label lies on that picture like the discount label, the button stands at the foot. */
+  @media (width >= 48rem) {
+    .duo-tile {
+      @apply relative flex h-full flex-col overflow-hidden p-0 px-3 pb-3.5;
+    }
+    .duo-tile .duo-shot {
+      @apply -mx-3 mb-3 flex aspect-[4/3] items-center justify-center;
+      background: radial-gradient(70% 60% at 50% 45%, rgb(255 255 255 / 0.14), transparent 75%);
+    }
+    .duo-tile .duo-shot img {
+      @apply h-auto w-[54%] object-contain;
+      filter: drop-shadow(0 0.5rem 0.75rem rgb(0 0 0 / 0.4));
+    }
+    .duo-tile .duo-shot img + img {
+      @apply -ml-[14%];
+    }
+    .duo-tile .duo-tag {
+      @apply absolute top-2 left-2 mb-0;
+    }
+    .duo-tile .duo-cta {
+      @apply mt-auto min-h-11 px-3;
+    }
+    .duo-tile small {
+      @apply mb-3;
+    }
+  }
   /* Where the offer has the full width of the page (home page), the button stands to the right from a tablet on. */
   @media (width >= 48rem) {
     .duo-wide {
@@ -784,5 +814,16 @@
     border-bottom: 1px solid var(--color-line);
     padding: 0.5em;
     text-align: left;
+  }
+}
+
+/* Shop: the long texts at the very bottom, small and quiet. */
+@layer components {
+  .shop-copy {
+    @apply text-sm text-muted;
+  }
+  .shop-copy h2 {
+    @apply text-ink;
+    font-size: var(--text-lead);
   }
 }

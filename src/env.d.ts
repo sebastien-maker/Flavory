@@ -27,7 +27,7 @@ interface Window {
   flavoryConsent?: { analytics: boolean; marketing: boolean };
   /** Events waiting for PostHog to load (only after consent). */
   flavoryAnalyticsQueue?: [string, Record<string, unknown>][];
-  /** Converge pixel, loaded by ConsentBanner.astro after marketing consent. Calls wait in a queue until it is there. */
+  /** Converge pixel, loaded by ConsentBanner.astro for every visitor. Calls wait in a queue until it is there. */
   cvg?: (call: Record<string, unknown>) => void;
   /** Microsoft Clarity, loaded by ConsentBanner.astro after marketing consent. */
   clarity?: ((...args: unknown[]) => void) & { q?: unknown[][] };

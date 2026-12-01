@@ -10,7 +10,8 @@ Flavory BV, Broedersstraat 15, 9150 Bazel (BTW BE 0757.810.421) is verantwoordel
 ## In het kort
 
 - We verwerken je gegevens om je bestelling te leveren, je vragen te beantwoorden en, als je dat wilt, je onze nieuwsbrief te sturen.
-- Analytische en marketingcookies plaatsen we pas nadat je daarvoor toestemming gaf. Je kunt je keuze altijd aanpassen via **Cookie-instellingen** onderaan elke pagina.
+- Eén meting loopt bij elk bezoek: met **Converge** zien we via welke advertentie, mail of zoekopdracht bezoekers bij ons komen en of dat een bestelling oplevert. Converge plaatst daarvoor eigen cookies (`__cvg_uid` en `__cvg_sid`). Zonder je toestemming voor marketingcookies geven we die gegevens niet door aan advertentieplatformen.
+- Alle andere analytische en marketingcookies plaatsen we pas nadat je daarvoor toestemming gaf. Je kunt je keuze altijd aanpassen via **Cookie-instellingen** onderaan elke pagina.
 - Geef je toestemming voor analytische cookies, dan meten we met **PostHog** (servers in de EU) hoe bezoekers de site gebruiken: bekeken pagina's, klikken, scrollgedrag en opnames van sessies. Invoervelden worden in die opnames altijd gemaskeerd, en we koppelen de gegevens niet aan je naam of e-mailadres. Zo kunnen we de site verbeteren.
 - Met diezelfde toestemming telt ook **Shopify**, het platform waarmee je bij ons afrekent, je bezoek: welke pagina's en wijnspellen je bekijkt en wat je in je winkelmandje legt. Daarvoor plaatsen we twee cookies (`_shopify_y` en `_shopify_s`). Bestel je, dan kan Shopify dat bezoek aan je bestelling koppelen.
 - Geef je toestemming voor marketingcookies, dan gebruiken we ook **Microsoft Clarity** voor opnames van sessies en heatmaps, met dezelfde maskering van invoervelden en zonder koppeling aan je naam of e-mailadres.

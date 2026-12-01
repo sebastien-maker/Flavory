@@ -1,5 +1,6 @@
 ---
-// Cookie consent (rule 8): GTM, Converge and everything behind them load only after explicit consent.
+// Cookie consent (rule 8): GTM, PostHog, Clarity and everything behind them load only after explicit consent.
+// Converge is the one exception: it loads for every visitor (Sébastien, 1 Dec 2026; see below).
 // Google Consent Mode v2 defaults are set to "denied" before GTM loads.
 //
 // Notes on the inline script below. They live here because an is:inline script ships as written on
@@ -8,9 +9,13 @@
 // - PostHog (EU cloud) loads through the same-origin proxy /ingest (netlify.toml), so blockers miss less.
 //   Recordings mask every input; nothing loads before analytics consent. A visitor who withdrew consent
 //   earlier and now gives it again is opted back in.
-// - Converge pixel (marketing attribution): the official snippet, but only after marketing consent.
-//   Converge wants the choice before the first track call, on every page load and again when it changes
-//   (docs.runconverge.com/sources/consent). The stub queues calls until the pixel script has loaded,
+// - Converge pixel (marketing attribution): the official snippet, for every visitor, as Converge's docs set it
+//   up: the pixel always measures and the choice of the visitor decides what Converge passes on. It gets that
+//   choice before the first track call, on every page load and again when it changes, and "denied" while the
+//   visitor has not chosen (docs.runconverge.com/sources/consent). The pixel sets its own cookies (__cvg_uid,
+//   __cvg_sid) without waiting for consent; the privacy policy says so. Whether a refusal also stops Meta,
+//   Klaviyo and Google is set per destination in Converge: each one must be on "Require consent"
+//   (docs.runconverge.com/destinations/consent). It still loads when the page is idle. The stub queues calls until the pixel script has loaded,
 //   then hands them to cvg.process.
 //   The `flavory:converge` event tells the bundled shop events (src/lib/analytics.ts) that the choice and the
 //   page view are in, so they follow in the right order.
@@ -39,7 +44,7 @@ import { SITE } from '@/lib/site';
   </p>
   <!-- On a phone the banner stays two lines, so it covers as little of the first screen as possible. -->
   <p class="text-sm leading-snug sm:mt-2 sm:leading-normal">
-    <span class="max-sm:hidden">We gebruiken noodzakelijke cookies om de site te laten werken.</span> Met jouw
+    <span class="max-sm:hidden">We gebruiken noodzakelijke cookies en meten via welke weg je bij ons komt.</span> Met jouw
     toestemming gebruiken we <span class="max-sm:hidden">ook</span> analytische en marketingcookies<span class="max-sm:hidden"
       >{' '}om de site te verbeteren en relevante advertenties te tonen</span
     >. <span class="max-sm:hidden">Meer info in ons{' '}</span>
@@ -188,7 +193,6 @@ import { SITE } from '@/lib/site';
       });
       if (c.analytics || c.marketing) ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(loadGtm);
       if (convergeLoaded) convergeConsent(c);
-      else if (c.marketing) ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() => loadConverge(c));
       document.dispatchEvent(new CustomEvent('flavory:consent', { detail: window.flavoryConsent }));
     };
 
@@ -199,6 +203,7 @@ import { SITE } from '@/lib/site';
       stored = null;
     }
     if (stored) apply(stored);
+    ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() => loadConverge(window.flavoryConsent || {}));
 
     const save = (c) => {
       try {

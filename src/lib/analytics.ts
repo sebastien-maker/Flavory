@@ -24,15 +24,15 @@ export function analyticsIds(): { distinctId: string; sessionId: string | undefi
   return { distinctId: posthog.get_distinct_id(), sessionId: posthog.get_session_id?.() };
 }
 
-// Converge (marketing attribution), loaded by ConsentBanner.astro after marketing consent. A call made before the
-// pixel is set up waits here; ConsentBanner says when it is ("flavory:converge"), so the choice of the visitor
-// always reaches Converge before the first event. Without consent the pixel never comes and nothing is sent.
+// Converge (marketing attribution), loaded by ConsentBanner.astro for every visitor. A call made before the pixel
+// is set up waits here; ConsentBanner says when it is ("flavory:converge"), so the choice of the visitor always
+// reaches Converge before the first event. That choice decides what Converge passes on to Meta, Klaviyo and Google.
 type ConvergeCall = Record<string, unknown>;
 const waiting: ConvergeCall[] = [];
 
 function converge(call: ConvergeCall): void {
-  if (!window.cvg) waiting.push(call);
-  else if (window.flavoryConsent?.marketing) window.cvg(call);
+  if (window.cvg) window.cvg(call);
+  else waiting.push(call);
 }
 if (typeof document !== 'undefined') {
   document.addEventListener('flavory:converge', () => {
@@ -102,9 +102,8 @@ export function convergeAddedToCart(variantId: number | undefined, quantity: num
 // 2. Alias: the Shopify cart token is tied to this visitor, so the order that Shopify's server reports finds the
 //    visit even when the checkout pixel is blocked.
 
-/** Converge's visitor and session IDs as address parameters for the checkout; empty without marketing consent. */
+/** Converge's visitor and session IDs as address parameters for the checkout. */
 export function convergeIds(): Record<string, string> {
-  if (!window.flavoryConsent?.marketing) return {};
   const uid = readCookie('__cvg_uid');
   const sid = readCookie('__cvg_sid');
   return { ...(uid && { __cvg_uid: uid }), ...(sid && { __cvg_sid: sid }) };

@@ -18,7 +18,7 @@ Astro 7 (SSG, on-demand rendering alleen waar nodig) + `@astrojs/netlify` op Net
 5. Afbeeldingen via Astro `<Image>`/`<Picture>` met verplichte `alt`, `width`, `height`; hero-afbeelding `loading="eager"` en `fetchpriority="high"`, de rest lazy.
 6. Geen URL verdwijnt zonder 301 in `public/_redirects`. Nooit een catch-all naar de homepage; onbekende URL's geven 404.
 7. Sitemap bevat alleen 200-pagina's die self-canonical en index,follow zijn. Cart, zoek, previews, testpagina's en parameter-URL's staan erbuiten.
-8. Performance-budget per pagina: HTML < 60 KB, JS < 80 KB, LCP < 1,5 s, CLS 0. Third-party scripts (GTM, Meta Pixel, Clarity) laden pas na consent en nooit render-blocking.
+8. Performance-budget per pagina: HTML < 60 KB, JS < 80 KB, LCP < 1,5 s, CLS 0. Third-party scripts (GTM, Meta Pixel, Clarity) laden pas na consent en nooit render-blocking. Uitzondering: de Converge-pixel laadt voor elke bezoeker, met de toestemmingskeuze erbij (beslissing Sébastien, 1 dec 2026; zie `ConsentBanner.astro`).
 9. Zoektermen die we gebruiken: "wijnproeverij thuis" (categorie), "wijnspel" (merk), "wijnbox cadeau" (cadeau), "X of Y: wat is het verschil?" (vergelijkingen). Geen "het ultieme duel"-titels meer.
 10. Content is Nederlands (Vlaams-neutraal, "je/jij"), Duitse pagina's alleen als volledige vertaling.
 

@@ -4,6 +4,7 @@ import type { Product } from '@/lib/content';
 import { isAvailable, productPath } from '@/lib/content';
 import Price from './Price.astro';
 import { PREMIUM_MARK, SITE } from '@/lib/site';
+import { COLOUR_STYLES } from '@/lib/colour-choice';
 
 // Running promotion (SITE.campaign): a label with the discount on the photo.
 const promo = SITE.campaign === 'blackfriday' && SITE.blackFriday.offer;
@@ -19,7 +20,13 @@ const { product, headingLevel: Heading = 'h3', eager = false } = Astro.props;
 const { data } = product;
 const url = productPath(product.id);
 const soldOut = !isAvailable(product);
-const cover = data.images[0]!;
+// The two main boxes open with the lead photo of their product page, like the cards on the home page and in the
+// shop; every other box keeps its first photo from the CMS.
+const lead =
+  !data.clearance && (data.category.id === 'rode-wijn' || data.category.id === 'witte-wijn')
+    ? COLOUR_STYLES[data.category.id === 'witte-wijn' ? 'Wit' : 'Rood']
+    : undefined;
+const cover = lead ? { src: lead.lead, alt: lead.leadAlt } : data.images[0]!;
 // One line per formula, so you see the price and the stock of both before you click. A box with a second duel
 // (leftover stock) would list "Standaard" twice: the card shows the main duel, unless only the other can be bought.
 const mainDuel = data.variants.filter((v) => v.duel === data.duel);
@@ -32,8 +39,8 @@ const options = listed.map((v) => ({
 }));
 ---
 
-<article class="card-link group p-4">
-  <div class="relative aspect-square overflow-hidden rounded-xl bg-cream">
+<article class="card-link group">
+  <div class="relative aspect-[4/3] overflow-hidden bg-cream sm:aspect-square">
     <Image
       src={cover.src}
       alt={cover.alt}
@@ -51,8 +58,8 @@ const options = listed.map((v) => ({
     </div>
     {promo && badge && !soldOut && <span class="bf-badge absolute top-2 right-2">{badge}</span>}
   </div>
-  <div class="mt-4 flex flex-1 flex-col">
-    <Heading class="font-display text-xl text-brand">
+  <div class="flex flex-1 flex-col p-4">
+    <Heading class="font-display text-xl">
       <a href={url} class="after:absolute after:inset-0">
         {data.name}
       </a>

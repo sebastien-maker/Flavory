@@ -3,30 +3,44 @@
 // The button carries no product data: the cart script (CartDrawer.astro) takes the two boxes from
 // /cart-upsell.json, the same small file the offer in the cart uses, and adds the ones not in the cart yet.
 // Renders nothing unless both boxes can be bought. Only the sale total: the box cards and tiles near it show the
-// discount, and the product page is close to its HTML budget.
+// discount. It is a filled pine block (global.css, .duo), so free shipping for two boxes cannot be missed.
 import { colourChoices, getProducts } from '@/lib/content';
+import { Image } from 'astro:assets';
 import { formatPrice } from '@/lib/site';
+import { COLOUR_STYLES } from '@/lib/colour-choice';
 
 interface Props {
+  /** The offer has the full width of the page: from a tablet on the button stands to the right of the text. */
+  wide?: boolean;
+  /** The offer stands in one row with the box cards (shop): from a tablet on it is a card of the same height,
+   *  with both boxes on top where the cards have their photo. */
+  tile?: boolean;
   class?: string;
 }
 
-const { class: className } = Astro.props;
+const { wide = false, tile = false, class: className } = Astro.props;
 const boxes = colourChoices(await getProducts()).flatMap(({ product }) => {
   const v = product.data.variants.find((x) => x.formula === 'Standaard' && x.available && !x.comingSoon);
   return v ? [v] : [];
 });
 const total = formatPrice(boxes.reduce((sum, v) => sum + v.price, 0));
-const classes = ['duo', className];
+const classes = ['duo', wide && 'duo-wide', tile && 'duo-tile', className];
 ---
 
 {
   boxes.length === 2 && (
     <button type="button" data-add-duo class:list={classes}>
-      <span>
-        Rood én wit samen · {total}
-        <small>verzending gratis</small>
-      </span>
+      {tile && (
+        // Both boxes cut free, shown only from a tablet on (hidden on a phone, and lazy).
+        <span class="duo-shot" aria-hidden="true">
+          <Image src={COLOUR_STYLES.Rood.cutout} alt="" widths={[240, 360]} sizes="13rem" />
+          <Image src={COLOUR_STYLES.Wit.cutout} alt="" widths={[240, 360]} sizes="13rem" />
+        </span>
+      )}
+      <span class="duo-tag">Gratis verzending</span>
+      <strong>Rood én wit samen</strong>
+      <small>{total} voor de twee boxen</small>
+      <span class="duo-cta">{tile ? 'Beide in winkelmandje' : 'Leg beide in je winkelmandje'}</span>
     </button>
   )
 }

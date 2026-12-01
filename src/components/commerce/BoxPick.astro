@@ -1,7 +1,7 @@
 ---
 // The two boxes as cards inside a hero: one tap from the top of the page to a box. Red and white side by side,
 // also on a phone. The colour of the button follows the wine (docs/design-richtlijnen.md).
-// The product stands free on the card (a packshot without background).
+// The card opens with the lead photo of the product page it leads to, edge to edge; the text stands left.
 // With `quickAdd` the button puts the cheapest box you can buy straight into the cart (the same form the
 // product page uses, see CartDrawer.astro) and a text link leads to the product page.
 import { Image, getImage } from 'astro:assets';
@@ -22,16 +22,20 @@ interface Props {
   /** All products; the cards pick the box per colour that is for sale now. */
   products: Product[];
   quickAdd?: boolean;
+  /** With quickAdd: the text link "Bekijk de box" under the button. Without it the photo and the name are the link. */
+  links?: boolean;
   id?: string;
   class?: string;
 }
 
-const { products, quickAdd = false, id, class: className } = Astro.props;
+const { products, quickAdd = false, links = true, id, class: className } = Astro.props;
 const promo = SITE.campaign === 'blackfriday' && SITE.blackFriday.offer;
 const { badge } = SITE.blackFriday;
 
 const cards = await Promise.all(
   colourChoices(products)
+    // Red left, white right, like the two buttons in the hero of the home page (Sébastien, 25 Nov 2026).
+    .sort((a, b) => (a.label === 'Rood' ? -1 : b.label === 'Rood' ? 1 : 0))
     .map(async ({ label, product }) => {
       const cheapest = availableVariants(product).sort((a, b) => a.price - b.price)[0];
       const price = fromPrice(product);
@@ -59,8 +63,8 @@ const cards = await Promise.all(
     <li class="box-pick">
       <a href={url} class="relative block" tabindex={add ? undefined : -1} aria-hidden={add ? undefined : 'true'}>
         <Image
-          src={style.cutout}
-          alt={add ? style.alt : ''}
+          src={style.lead}
+          alt={add ? style.leadAlt : ''}
           width={480}
           height={480}
           widths={[240, 360, 720]}
@@ -70,8 +74,8 @@ const cards = await Promise.all(
         />
         {promo && badge && <span class="bf-badge absolute top-2 left-2">{badge}</span>}
       </a>
-      <div class="flex flex-1 flex-col px-3 pb-3.5 text-center">
-        <h3 class="text-[1.375rem] leading-none">{style.title}</h3>
+      <div class="flex flex-1 flex-col px-3 pt-3 pb-3.5">
+        <h3 class="text-[1.375rem] leading-none">{add && !links ? <a href={url}>{style.title}</a> : style.title}</h3>
         <p class:list={['mt-1.5 text-sm leading-tight italic', style.line]}>
           {product.data.duel}?
         </p>
@@ -93,9 +97,11 @@ const cards = await Promise.all(
                 In winkelmandje
               </button>
             </form>
-            <a href={url} class="mt-1 flex min-h-11 items-center justify-center text-sm font-bold underline">
-              Bekijk de box
-            </a>
+            {links && (
+              <a href={url} class="mt-1 flex min-h-11 items-center text-sm font-bold underline">
+                Bekijk de box
+              </a>
+            )}
           </>
         ) : (
           <a href={url} class:list={['choice-button after:absolute after:inset-0', style.button]}>

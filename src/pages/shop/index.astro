@@ -1,13 +1,34 @@
 ---
+import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import ColorChoice from '@/components/commerce/ColorChoice.astro';
+import BoxPick from '@/components/commerce/BoxPick.astro';
+import DuoButton from '@/components/commerce/DuoButton.astro';
+import PromoBanner from '@/components/ui/PromoBanner.astro';
+import UspList from '@/components/ui/UspList.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import HowItWorks from '@/components/sections/HowItWorks.astro';
 import Reviews from '@/components/sections/Reviews.astro';
-import { getProducts, productPath } from '@/lib/content';
+import {
+  categoryPath,
+  clearanceProducts,
+  colourChoices,
+  getCategories,
+  getProducts,
+  mainProducts,
+  productPath,
+} from '@/lib/content';
 import { breadcrumbs, itemList, webPage } from '@/components/seo/schema';
+import moodPhoto from '@/assets/images/site/avond-aan-tafel.jpg';
 
 const products = await getProducts();
+const main = mainProducts(products);
+const playersMin = Math.min(...main.map((p) => p.data.playersMin));
+const playersMax = Math.max(...main.map((p) => p.data.playersMax));
+// The category pages, linked from the answer about which box to choose.
+const categories = await getCategories();
+// Leftover stock with a page of its own gets one line under the boxes, unless a card already leads to it.
+const cardIds = new Set(colourChoices(products).map((c) => c.product.id));
+const clearance = clearanceProducts(products).filter((p) => !cardIds.has(p.id));
 const crumbs = [
   { name: 'Home', path: '/' },
   { name: 'Shop', path: '/shop/' },
@@ -31,72 +52,108 @@ const description =
   ]}
 >
   <Breadcrumbs items={crumbs} />
-  <section class="container-site py-8 md:py-12">
+  <!-- The shop opens like a shop, with little text (Sébastien, 1 Dec 2026): the title, one line, then the boxes
+       with photo, price and buy button on the first screen of a phone. A mood photo follows. The long texts stand
+       at the very bottom of the page. -->
+  <section class="container-site pt-4 pb-10 md:pt-8 md:pb-14">
     <h1 class="h1">Wijnspellen voor een wijnproeverij thuis</h1>
-    <p class="lead mt-4 max-w-3xl">
-      Organiseer thuis een wijnproeverij met het wijnspel en twee flessen wijn, voor 2 tot 6 spelers. Ideaal als cadeau,
-      meestal geleverd binnen 1 à 3 werkdagen.
+    <p class="mt-2 text-muted md:text-lg">
+      Twee flessen wijn en het spel, voor {playersMin} tot {playersMax} spelers.
     </p>
-    <p class="mt-4">
-      Cadeau geven?{' '}
-      <a href="/cadeau/" class="font-bold text-brand underline">
-        Zo geef je het wijnspel cadeau
-      </a>
-      .
-    </p>
-    <ColorChoice products={products} eager class="mt-10" />
+    <h2 class="sr-only">Kies je box</h2>
+    <PromoBanner compact class="mt-5" />
+    <!-- One row from a tablet on: the two boxes and, as a third card of the same height, red and white together. -->
+    <div class="md:grid md:grid-cols-3 md:gap-3">
+      <BoxPick products={products} quickAdd links={false} class="md:col-span-2" />
+      <DuoButton tile class="mt-3 md:mt-0" />
+    </div>
+    {clearance.map((product) => (
+      <p class="mt-4 text-sm">
+        Zolang de voorraad strekt:{' '}
+        <a href={productPath(product.id)} class="font-bold underline">
+          {product.data.name}
+        </a>
+      </p>
+    ))}
+    <UspList playersMin={playersMin} playersMax={playersMax} class="mt-5 text-sm text-muted md:grid-cols-3" />
   </section>
 
-  <section class="section-y container-site grid gap-10 md:grid-cols-2">
-    <div class="prose-flavory">
-      <h2>Is een wijnspel iets voor jou?</h2>
-      <p>
-        Houd je van wijn en ken je vrienden of familie die dat ook doen? Vind je het lastig om een fles te kiezen in de
-        supermarkt of in een restaurant? Wil je meer leren over wijn, maar zonder dikke boeken of saaie cursussen? Zoek
-        je een origineel wijngeschenk? Of ben je ervan overtuigd dat je Merlot van Cabernet Sauvignon kunt
-        onderscheiden?
-      </p>
-      <p>
-        Antwoord je op één van die vragen "ja", dan is een wijnproeverij thuis met Flavory iets voor jou. Je ontdekt
-        wijn op een speelse manier, samen met vrienden rond de tafel, en sluit de avond af met een winnaar. Kennis van
-        wijn is niet nodig, alleen zin om te proeven.
-      </p>
-
-      <h2>Welke wijnbox kies ik?</h2>
-      <p>Begin met de keuze tussen rode en witte wijn. In elke box zitten het spel en twee flessen wijn.</p>
-      <ul>
-        <li>
-          <strong>Rood:</strong> in het <a href="/shop/wijnproeverij-thuis-rood/">rode wijnspel</a> proef je Italië of
-          Spanje, zolang de voorraad strekt, en ontdek je hoe verschillend twee wijnlanden smaken.
-        </li>
-        <li>
-          <strong>Wit:</strong> in het <a href="/shop/wijnproeverij-thuis-wit/">witte wijnspel</a> leer je iets over
-          jezelf. Ben jij team Chardonnay of team Sauvignon Blanc?
-        </li>
-      </ul>
-    </div>
-    <div class="prose-flavory">
-      <h2>Ideaal als cadeau, of om zelf te spelen</h2>
-      <p>
-        Het wijnspel past perfect op een gezellige avond met vrienden: samen lachen, blind proeven en op zoek gaan naar
-        de grootste wijnkenner van de avond.
-      </p>
-      <p>
-        Het is ook een origineel geschenk voor verjaardagen, housewarmings of feestdagen. Als{' '}
-        <a href="/zakelijk/">eindejaarsgeschenk of relatiegeschenk</a> gaat het veel verder dan zomaar een fles wijn: je
-        geeft een belevenis die bijblijft. En zelfs op date night hoort Flavory thuis.
-      </p>
-      <h2>Verzending en garantie</h2>
-      <p>
-        Je bestelling wordt meestal binnen 1 à 3 werkdagen geleverd in België en Nederland. Vanaf 2 boxen is de
-        verzending gratis. Niet tevreden? Geld terug. Alle details lees je op{' '}
-        <a href="/verzending-en-retour/">verzending en retour</a> en in de <a href="/faq/">veelgestelde vragen</a>.
-      </p>
-    </div>
-  </section>
+  <div class="container-site pb-10 md:pb-16">
+    <Image
+      src={moodPhoto}
+      alt="Vrienden aan tafel bij het haardvuur met een fles in een zakje"
+      widths={[480, 720, 1080, 1600]}
+      sizes="(min-width: 1248px) 75rem, calc(100vw - 2rem)"
+      class="aspect-[16/10] w-full rounded-[var(--radius-card)] object-cover md:aspect-[21/9]"
+    />
+  </div>
 
   <div class="bg-white">
     <HowItWorks />
   </div>
   <Reviews />
+
+  <!-- The long answers stand at the very bottom, as plain small text in two columns: there for who wants to read
+       on and for search engines, out of the way of the boxes (Sébastien, 1 Dec 2026). -->
+  <section class="section-y container-site">
+    <div class="shop-copy grid gap-8 md:grid-cols-2 md:gap-12">
+      <div class="prose-flavory">
+        <h2>Is een wijnspel iets voor jou?</h2>
+        <p>
+          Organiseer thuis een wijnproeverij met het wijnspel en twee flessen wijn, voor {playersMin} tot {playersMax}{' '}
+          spelers. Houd je van wijn en ken je vrienden of familie die dat ook doen? Vind je het lastig om een fles te
+          kiezen in de supermarkt of in een restaurant? Wil je meer leren over wijn, maar zonder dikke boeken of saaie
+          cursussen? Zoek je een origineel wijngeschenk? Of ben je ervan overtuigd dat je Merlot van Cabernet Sauvignon
+          kunt onderscheiden?
+        </p>
+        <p>
+          Antwoord je op één van die vragen "ja", dan is een wijnproeverij thuis met Flavory iets voor jou. Je ontdekt
+          wijn op een speelse manier, samen met vrienden rond de tafel, en sluit de avond af met een winnaar. Kennis
+          van wijn is niet nodig, alleen zin om te proeven.
+        </p>
+
+        <h2>Welke wijnbox kies ik?</h2>
+        <p>Begin met de keuze tussen rode en witte wijn. In elke box zitten het spel en twee flessen wijn.</p>
+        <ul>
+          <li>
+            <strong>Rood:</strong> in het <a href="/shop/wijnproeverij-thuis-rood/">rode wijnspel</a> proef je Italië
+            of Spanje, zolang de voorraad strekt, en ontdek je hoe verschillend twee wijnlanden smaken.
+          </li>
+          <li>
+            <strong>Wit:</strong> in het <a href="/shop/wijnproeverij-thuis-wit/">witte wijnspel</a> leer je iets over
+            jezelf. Ben jij team Chardonnay of team Sauvignon Blanc?
+          </li>
+        </ul>
+        <p>
+          Alle boxen per kleur:{' '}
+          {categories.map((c, i) => (
+            <>
+              {i > 0 && ' en '}
+              <a href={categoryPath(c.id)}>{c.data.name.toLowerCase()}</a>
+            </>
+          ))}
+          .
+        </p>
+      </div>
+      <div class="prose-flavory">
+        <h2>Ideaal als cadeau, of om zelf te spelen</h2>
+        <p>
+          Het wijnspel past perfect op een gezellige avond met vrienden: samen lachen, blind proeven en op zoek gaan
+          naar de grootste wijnkenner van de avond.
+        </p>
+        <p>
+          Het is ook een origineel geschenk voor verjaardagen, housewarmings of feestdagen. Als{' '}
+          <a href="/zakelijk/">eindejaarsgeschenk of relatiegeschenk</a> gaat het veel verder dan zomaar een fles wijn:
+          je geeft een belevenis die bijblijft. En zelfs op date night hoort Flavory thuis.{' '}
+          <a href="/cadeau/">Zo geef je het wijnspel cadeau</a>.
+        </p>
+        <h2>Verzending en garantie</h2>
+        <p>
+          Je bestelling wordt meestal binnen 1 à 3 werkdagen geleverd in België en Nederland. Vanaf 2 boxen is de
+          verzending gratis. Niet tevreden? Geld terug. Alle details lees je op{' '}
+          <a href="/verzending-en-retour/">verzending en retour</a> en in de <a href="/faq/">veelgestelde vragen</a>.
+        </p>
+      </div>
+    </div>
+  </section>
 </BaseLayout>

@@ -153,7 +153,7 @@ const contact = SITE.email
   import { cart, MAX_QTY, type CartLine } from '@/lib/commerce/cart';
   import { checkoutProvider, startCheckout } from '@/lib/commerce/checkout';
   import { CHECKOUT_ORIGIN, fetchLiveStock } from '@/lib/commerce/stock';
-  import { analyticsIds, convergeIds, convergeLinkCart, track } from '@/lib/analytics';
+  import { analyticsIds, convergeAddedToCart, convergeIds, convergeLinkCart, track } from '@/lib/analytics';
   import { shopifyAddToCart } from '@/lib/commerce/shopify-analytics';
   import { SITE, formatPrice } from '@/lib/site';
   import { renderPrice } from '@/lib/commerce/price';
@@ -417,6 +417,7 @@ const contact = SITE.email
       ...cartProperties(cart.lines()),
     });
     shopifyAddToCart(line.wooId, quantity);
+    convergeAddedToCart(line.wooId, quantity);
     window.dataLayer?.push({
       event: 'add_to_cart',
       ecommerce: {

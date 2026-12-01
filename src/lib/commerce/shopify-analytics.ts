@@ -22,7 +22,7 @@ interface Tokens {
   visitor: string;
   visit: string;
 }
-interface Product {
+export interface ShopifyProduct {
   productGid: string;
   variantGid: string;
   name: string;
@@ -46,7 +46,7 @@ const VISIT = 30 * 60;
 const enabled = COMMERCE === 'shopify' && shopifyReady && SHOP_ID > 0;
 // Lighthouse and other audits are not visitors (Shopify's client skips them too).
 const isAudit = () => /Chrome-Lighthouse/.test(navigator.userAgent);
-const numericId = (gid: string) => Number(gid.split('/').pop());
+export const numericId = (gid: string) => Number(gid.split('/').pop());
 const variantGid = (id: number) => `gid://shopify/ProductVariant/${id}`;
 
 function setCookie(name: string, value: string, maxAge: number) {
@@ -114,10 +114,11 @@ const VARIANT_QUERY = `query Variant($id: ID!) {
   node(id: $id) { ... on ProductVariant { sku title price { amount } product { id title vendor productType } } }
 }`;
 
-const products = new Map<number, Promise<Product | null>>();
+const products = new Map<number, Promise<ShopifyProduct | null>>();
 
 // Name, SKU and IDs of a variant as Shopify knows them, so its reports show the same product as its orders.
-function product(variantId: number): Promise<Product | null> {
+// Converge gets the same data (../analytics.ts); the answer is kept, so both share one request.
+export function shopifyProduct(variantId: number): Promise<ShopifyProduct | null> {
   let found = products.get(variantId);
   if (!found) {
     found = storefront<{
@@ -153,7 +154,7 @@ function filled(fields: Record<string, unknown>): Record<string, unknown> {
   return Object.fromEntries(Object.entries(fields).filter(([, value]) => Boolean(value)));
 }
 
-const productLine = (p: Product, quantity: number) =>
+const productLine = (p: ShopifyProduct, quantity: number) =>
   JSON.stringify({
     product_gid: p.productGid,
     name: p.name,
@@ -203,7 +204,7 @@ function trackingEvent(name: string, t: Tokens, consent: Consent, extra: Record<
   };
 }
 
-function pageViewEvent(t: Tokens, pageType: string, viewed: Product | null) {
+function pageViewEvent(t: Tokens, pageType: string, viewed: ShopifyProduct | null) {
   return {
     schema_id: PAGE_VIEW_SCHEMA,
     payload: {
@@ -246,7 +247,7 @@ const canonical = () => document.querySelector<HTMLLinkElement>('link[rel="canon
 async function pageView(consent: Consent) {
   // On a product page: the option that is selected on load (the hidden field of the order form).
   const variantId = Number(document.querySelector<HTMLInputElement>('form[data-variant-form] [name="woo_id"]')?.value);
-  const [t, viewed] = await Promise.all([tokens(consent), variantId ? product(variantId) : null]);
+  const [t, viewed] = await Promise.all([tokens(consent), variantId ? shopifyProduct(variantId) : null]);
   const pageType = viewed ? 'product' : location.pathname === '/' ? 'index' : 'page';
   const events = [
     pageViewEvent(t, pageType, viewed),
@@ -288,7 +289,7 @@ export function initShopifyAnalytics(): void {
 export function shopifyAddToCart(variantId: number | undefined, quantity: number): void {
   const consent = window.flavoryConsent;
   if (!enabled || !variantId || !consent?.analytics || isAudit()) return;
-  void Promise.all([tokens(consent), product(variantId)]).then(([t, added]) => {
+  void Promise.all([tokens(consent), shopifyProduct(variantId)]).then(([t, added]) => {
     if (!added) return;
     send([
       trackingEvent('product_added_to_cart', t, consent, {

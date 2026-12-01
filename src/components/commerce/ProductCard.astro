@@ -39,7 +39,7 @@ const options = listed.map((v) => ({
 }));
 ---
 
-<article class="card-link group">
+<article class="card-link group" data-variant-id={listed[0]?.wooId}>
   <div class="relative aspect-[4/3] overflow-hidden bg-cream sm:aspect-square">
     <Image
       src={cover.src}

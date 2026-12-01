@@ -806,7 +806,7 @@ const schemaImages = await Promise.all(
   import { formatPrice, pricePerPerson } from '@/lib/site';
   import { fetchLiveStock } from '@/lib/commerce/stock';
   import { renderPrice } from '@/lib/commerce/price';
-  import { track as trackEvent } from '@/lib/analytics';
+  import { convergeViewedProduct, track as trackEvent } from '@/lib/analytics';
 
   // Gallery thumbnails scroll the track instead of jumping the page.
   const root = document.querySelector<HTMLElement>('[data-gallery]');
@@ -938,6 +938,7 @@ const schemaImages = await Promise.all(
     currency: 'EUR',
   });
   trackEvent('product_viewed', { ...optionProperties(radios.find((r) => r.checked)), options: radios.length });
+  convergeViewedProduct(Number(radios.find((r) => r.checked)?.dataset.wooId) || undefined);
   form?.addEventListener('change', (e) => {
     const radio = e.target instanceof HTMLInputElement && e.target.name === 'variant' ? e.target : undefined;
     if (radio) trackEvent('variant_selected', optionProperties(radio));

@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import BoxPick from '@/components/commerce/BoxPick.astro';
+import CollectionView from '@/components/commerce/CollectionView.astro';
 import DuoButton from '@/components/commerce/DuoButton.astro';
 import PromoBanner from '@/components/ui/PromoBanner.astro';
 import UspList from '@/components/ui/UspList.astro';
@@ -55,7 +56,7 @@ const description =
   <!-- The shop opens like a shop, with little text (Sébastien, 1 Dec 2026): the title, one line, then the boxes
        with photo, price and buy button on the first screen of a phone. A mood photo follows. The long texts stand
        at the very bottom of the page. -->
-  <section class="container-site pt-4 pb-10 md:pt-8 md:pb-14">
+  <section class="container-site pt-4 pb-10 md:pt-8 md:pb-14" data-collection="shop" data-collection-name="Wijnspellen">
     <h1 class="h1">Wijnspellen voor een wijnproeverij thuis</h1>
     <p class="mt-2 text-muted md:text-lg">
       Twee flessen wijn en het spel, voor {playersMin} tot {playersMax} spelers.
@@ -108,16 +109,16 @@ const description =
         </p>
         <p>
           Antwoord je op één van die vragen "ja", dan is een wijnproeverij thuis met Flavory iets voor jou. Je ontdekt
-          wijn op een speelse manier, samen met vrienden rond de tafel, en sluit de avond af met een winnaar. Kennis
-          van wijn is niet nodig, alleen zin om te proeven.
+          wijn op een speelse manier, samen met vrienden rond de tafel, en sluit de avond af met een winnaar. Kennis van
+          wijn is niet nodig, alleen zin om te proeven.
         </p>
 
         <h2>Welke wijnbox kies ik?</h2>
         <p>Begin met de keuze tussen rode en witte wijn. In elke box zitten het spel en twee flessen wijn.</p>
         <ul>
           <li>
-            <strong>Rood:</strong> in het <a href="/shop/wijnproeverij-thuis-rood/">rode wijnspel</a> proef je Italië
-            of Spanje, zolang de voorraad strekt, en ontdek je hoe verschillend twee wijnlanden smaken.
+            <strong>Rood:</strong> in het <a href="/shop/wijnproeverij-thuis-rood/">rode wijnspel</a> proef je Italië of
+            Spanje, zolang de voorraad strekt, en ontdek je hoe verschillend twee wijnlanden smaken.
           </li>
           <li>
             <strong>Wit:</strong> in het <a href="/shop/wijnproeverij-thuis-wit/">witte wijnspel</a> leer je iets over
@@ -156,4 +157,5 @@ const description =
       </div>
     </div>
   </section>
+  <CollectionView />
 </BaseLayout>

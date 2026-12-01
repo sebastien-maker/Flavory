@@ -1,0 +1,16 @@
+---
+// Tells Converge that a page with a list of boxes was opened (src/lib/analytics.ts). The page marks the list with
+// data-collection (ID) and data-collection-name; the boxes are read from the buy forms and the product cards.
+---
+
+<script>
+  import { convergeViewedCollection } from '@/lib/analytics';
+
+  const list = document.querySelector<HTMLElement>('[data-collection]');
+  if (list) {
+    const ids = [...list.querySelectorAll<HTMLElement>('[name="woo_id"], [data-variant-id]')]
+      .map((el) => Number(el instanceof HTMLInputElement ? el.value : el.dataset.variantId))
+      .filter(Boolean);
+    convergeViewedCollection(list.dataset.collection ?? '', list.dataset.collectionName ?? '', ids);
+  }
+</script>

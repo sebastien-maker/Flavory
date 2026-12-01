@@ -411,6 +411,39 @@
   .i-cadeau {
     --icon: url('/images/icons/cadeau.svg');
   }
+  .i-tijd {
+    --icon: url('/images/icons/tijd.svg');
+  }
+  /* Product page, title zone: three facts side by side, each an icon over two short lines. */
+  .facts {
+    @apply mt-3 grid grid-cols-3 gap-2 text-center text-sm leading-tight text-balance;
+  }
+  .facts li {
+    @apply flex flex-col items-center gap-1.5 rounded-xl bg-white/70 px-1.5 py-2.5;
+  }
+  /* The guarantee under the buy button, with its icon. */
+  .guarantee-line {
+    @apply mt-4 flex items-center justify-center gap-2 text-sm;
+  }
+  /* Product gallery, first photo: two lines of real text that name what you buy, white on a dark fade at the foot
+     of the photo, like the step photos after it (.gallery-step). */
+  .gallery-note {
+    @apply pointer-events-none absolute inset-x-0 bottom-0 px-4 pt-10 pb-4 text-white md:px-6 md:pt-14 md:pb-6;
+    background: linear-gradient(rgb(0 0 0 / 0), rgb(0 0 0 / 0.6) 45%, rgb(0 0 0 / 0.82));
+  }
+  .gallery-note > span {
+    @apply block text-sm font-bold;
+  }
+  .gallery-note > strong {
+    @apply mt-1 block text-[1.375rem] leading-tight md:text-[1.75rem];
+  }
+  /* Step titles on the photo cards, also where the markup carries no classes (product page). */
+  .photo-card-text h3 {
+    @apply font-sans text-[1.375rem] leading-tight font-bold;
+  }
+  .photo-card-text p {
+    @apply mt-1 text-white/85;
+  }
   /* The duo button (DuoButton.astro): red and white together. Classes here, not in the markup: the product page
      is close to its HTML budget. */
   .duo {
@@ -602,8 +635,15 @@
   details[open] > .faq-summary .faq-icon {
     rotate: 45deg;
   }
+  /* The row of thumbnails under the gallery, from a tablet on. Classes here, not on each item (HTML budget). */
+  .thumbs {
+    @apply mt-3 hidden gap-2 overflow-x-auto pb-1 md:flex;
+  }
+  .thumbs > li {
+    @apply shrink-0;
+  }
   .thumb {
-    @apply block overflow-hidden rounded-lg ring-2 ring-transparent hover:ring-brand;
+    @apply relative block overflow-hidden rounded-lg ring-2 ring-transparent hover:ring-brand;
   }
   .thumb[aria-current='true'] {
     @apply ring-brand;
@@ -649,6 +689,19 @@
   .tile-dot {
     @apply size-4 shrink-0 rounded-full border border-muted bg-white;
   }
+  /* Inside an option tile. Named classes: the product page sits close to the 60 KB HTML budget. */
+  .tile-main {
+    @apply flex items-center gap-3;
+  }
+  .tile-name {
+    @apply block font-bold;
+  }
+  .tile-note {
+    @apply block text-sm text-muted;
+  }
+  .tile-price {
+    @apply ml-auto max-w-[45%] text-right font-bold;
+  }
   .variant-tile:has(:checked) .tile-dot {
     border-color: var(--tile-accent);
     background: var(--tile-accent);
@@ -679,8 +732,10 @@
   [data-gallery-track] > li {
     @apply relative w-full shrink-0 snap-center;
   }
-  [data-gallery-track] > li > img {
-    @apply aspect-square w-full object-cover;
+  /* A little lower on a phone, so the title and what the box is come sooner. */
+  [data-gallery-track] > li > img,
+  [data-gallery-track] > li > video {
+    @apply aspect-[5/4] w-full object-cover md:aspect-square;
   }
   .thumb > img {
     @apply size-16 object-cover;

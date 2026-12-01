@@ -6,7 +6,6 @@ import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Stars from '@/components/ui/Stars.astro';
 import Countdown from '@/components/ui/Countdown.astro';
-import UspList from '@/components/ui/UspList.astro';
 import Faq from '@/components/ui/Faq.astro';
 import Price from './Price.astro';
 import { SHORT_STEPS } from '@/lib/steps';
@@ -207,11 +206,14 @@ const leadPhoto =
     : data.category.id === 'witte-wijn'
       ? { src: whiteLead, alt: 'De doos van het witte wijnspel Chardonnay of Sauvignon Blanc' }
       : undefined;
-// A photo that carries a step is not shown a second time further in the gallery.
+// A photo that carries a step is not shown a second time further in the gallery. Nor is a second packshot of the
+// same box (a CMS photo of the same option group as the packshot that is already a slide): the page sits close
+// to its 60 KB HTML budget and that photo shows nothing new.
 const stepSources = new Set(stepPhotos.map((photo) => photo.src.src));
 const otherPhotos = gallery.slice(1).filter((_, i) => {
-  const src = images[i + 1]!.src.src;
-  return !stepSources.has(src) && src !== leadPhoto?.src.src;
+  const img = images[i + 1]!;
+  if (img.group && img.group === images[0]!.group) return false;
+  return !stepSources.has(img.src.src) && img.src.src !== leadPhoto?.src.src;
 });
 const lead = leadPhoto && {
   kind: 'image' as const,
@@ -221,6 +223,11 @@ const lead = leadPhoto && {
   main: await getImage({ src: leadPhoto.src, width: 720, height: 720, fit: 'cover', widths: [480, 960], format: 'webp' }),
   thumb: await getImage({ src: leadPhoto.src, width: 96, height: 96, fit: 'cover', format: 'webp' }),
 };
+// The page follows the colour of the wine: title zone, chosen option and buy button.
+const colour = colourOf(data.category.id);
+const theme = COLOUR_STYLES[colour];
+// The lead photo stays first (Sébastien, 1 Dec 2026: "die foto op de kist is het beste"), with two lines of real
+// text on it that name what you buy, like the step photos after it. No other photos were added.
 const slides = [
   ...(lead ? [lead, ...stepSlides] : []),
   { kind: 'image' as const, label: cover.alt, step: undefined, ...cover },
@@ -228,6 +235,9 @@ const slides = [
   { kind: 'video' as const, label: clip.label, thumb: clipThumb },
   ...otherPhotos.map((img) => ({ kind: 'image' as const, label: img.alt, step: undefined, ...img })),
 ];
+// One sentence under the title that says what this is, in the words of the wine colour.
+const wineWord =
+  data.category.id === 'rode-wijn' ? 'rode wijn' : data.category.id === 'witte-wijn' ? 'witte wijn' : 'wijn';
 // Short name for the dot and the thumbnail of a slide. The slide itself carries the full description, so a
 // screen reader does not hear it three times (and the page stays inside the HTML budget).
 const slideName = (slide: (typeof slides)[number], i: number) =>
@@ -252,9 +262,6 @@ const DUEL_HINTS: Record<string, string> = {
   druiven: 'Twee druiven naast elkaar',
   landen: 'Twee wijnlanden naast elkaar',
 };
-// The page follows the colour of the wine: title zone, chosen option and buy button.
-const colour = colourOf(data.category.id);
-const theme = COLOUR_STYLES[colour];
 // Chose the wrong colour? The other colour's box, as on the home page.
 const other = colourChoices(await getProducts()).find((c) => c.label !== colour);
 // Comparison article about the two wines in this box, when there is one.
@@ -275,7 +282,7 @@ const schemaImages = await Promise.all(
   type="product"
   image={images[0]!.src}
   imageAlt={cover.alt}
-  preloadImage={{ src: (lead ?? cover).main.src, srcset: (lead ?? cover).main.srcSet.attribute, sizes: gallerySizes }}
+  preloadImage={{ src: (lead || cover).main.src, srcset: (lead || cover).main.srcSet.attribute, sizes: gallerySizes }}
   schema={[
     webPage({ path, title: h1, description: data.seoDescription, type: 'ItemPage' }),
     productSchema({
@@ -316,7 +323,7 @@ const schemaImages = await Promise.all(
                   src={clip.src}
                   poster={clip.poster}
                   label={clip.label}
-                  class="aspect-square h-auto w-full object-cover"
+                  class="h-auto"
                 />
               ) : (
                 <img
@@ -330,6 +337,12 @@ const schemaImages = await Promise.all(
                   fetchpriority={i === 0 ? 'high' : undefined}
                   decoding="async"
                 />
+              )}
+              {i === 0 && lead && (
+                <p class="gallery-note">
+                  <span>In elke box</span>
+                  <strong>Het spel + 2 flessen wijn</strong>
+                </p>
               )}
               {slide.kind === 'image' && slide.step && (
                 <div class="gallery-step">
@@ -388,13 +401,13 @@ const schemaImages = await Promise.all(
           </li>
         ))}
       </ol>
-      <ul class="mt-3 hidden gap-2 overflow-x-auto pb-1 md:flex" aria-label="Kies een foto of het filmpje">
+      <ul class="thumbs" aria-label="Kies een foto of het filmpje">
         {slides.map((slide, i) => (
-          <li class="shrink-0">
+          <li>
             <a
               href={`#foto-${i + 1}`}
               data-gallery-thumb={i}
-              class="thumb relative"
+              class="thumb"
               aria-current={i === 0 ? 'true' : 'false'}
               aria-label={slideName(slide, i)}
             >
@@ -419,14 +432,23 @@ const schemaImages = await Promise.all(
       </ul>
     </div>
 
-    {/* Buy box: the title zone holds only the title, the price and the rating, so the options and the buy button
-        come soon (mobile first). The intro, the promises and the price per person stand under the button. */}
+    {/* Buy box: the title zone says what it is (one sentence, three facts), then the price and the rating. The
+        options and the buy button follow; the guarantee, the intro and the price per person stand under the button. */}
     <div>
       <div class:list={['rounded-[var(--radius-card)] p-5 md:p-6', theme.zone]}>
         {data.badge && <p class="badge mb-2 inline-block bg-ink text-white">{data.badge}</p>}
         <h1 class="h2">{h1}</h1>
         {duels.length === 1 && <p class:list={['mt-1 text-lg italic', theme.line]}>{data.duel}</p>}
-        {/* On the first screen of a phone: the price, the discount with the time left, and the rating. */}
+        {/* What it is, in one sentence and three facts, before the price (Sébastien, 1 Dec 2026). */}
+        <p class="mt-2">
+          Een spel en twee flessen {wineWord} zonder etiket. Proef blind en raad welke wijn welke is.
+        </p>
+        <ul class="facts">
+          <li><i class="usp-icon i-fles" />2 flessen wijn (75 cl)</li>
+          <li><i class="usp-icon i-spelers" />{data.playersMin} tot {data.playersMax} spelers</li>
+          <li><i class="usp-icon i-tijd" />60 tot 90 minuten</li>
+        </ul>
+        {/* The price, the discount with the time left, and the rating. */}
         {initial && (
           <p class="title-price">
             <span data-title-price>
@@ -518,10 +540,10 @@ const schemaImages = await Promise.all(
                       data-woo-id={v.wooId}
                       data-coming-soon={isComingSoon(v) ? '' : undefined}
                     />
-                    <span class="flex items-center gap-3">
+                    <span class="tile-main">
                       <span class="tile-dot" aria-hidden="true" />
                       <span>
-                        <span class="block font-bold">
+                        <span class="tile-name">
                           {v.formula}
                           {v.id === popular && <span class="tile-tag">Meest gekozen</span>}
                           {v.formula === 'Premium' && (
@@ -530,10 +552,10 @@ const schemaImages = await Promise.all(
                             </span>
                           )}
                         </span>
-                        <span class="block text-sm text-muted">{FORMULAS[v.formula]}</span>
+                        <span class="tile-note">{FORMULAS[v.formula]}</span>
                       </span>
                     </span>
-                    <span class="ml-auto max-w-[45%] text-right font-bold" data-tile-price>
+                    <span class="tile-price" data-tile-price>
                       {v.available ? (
                         <Price price={v.price} regularPrice={v.regularPrice} />
                       ) : isComingSoon(v) ? (
@@ -599,7 +621,10 @@ const schemaImages = await Promise.all(
           Levering {SITE.shipping.minDays} à {SITE.shipping.maxDays} werkdagen. Verzending {formatPrice(SITE.shipping.rate)},
           gratis vanaf {SITE.shipping.freeFromBoxes} boxen.
         </p>
-        <UspList playersMin={data.playersMin} playersMax={data.playersMax} class="mt-5 text-sm" />
+        <p class="guarantee-line">
+          <i class="usp-icon i-garantie" />
+          {SITE.guarantee}
+        </p>
         {featured && (
           <p class="mt-5 border-t border-line pt-4 text-sm">
             <em>“{featured.title}”</em> · {featured.author}
@@ -649,22 +674,6 @@ const schemaImages = await Promise.all(
           </div>
         </details>
         <details name="meer">
-          <summary><h2>Zo speel je</h2></summary>
-          <div>
-            <p>
-              {SHORT_STEPS.map((step, i) => (i === 0 ? step.title : step.title.charAt(0).toLowerCase() + step.title.slice(1))).join(', ')}.
-              Een avond duurt 60 tot 90 minuten. Daarna ken je de antwoorden, dus elke box speel je één keer. Zin in nog
-              een avond? Kies een ander duel.
-            </p>
-            {buyable.length > 1 && (
-              <p>Het spel is in beide boxen hetzelfde. Standaard of Premium: in allebei zitten wijnen die we zelf graag drinken.</p>
-            )}
-            <p>
-              <a href="/hoe-werkt-het/" class="font-bold text-brand underline">De spelregels in 6 stappen</a>
-            </p>
-          </div>
-        </details>
-        <details name="meer">
           <summary><h2>Verzending en retour</h2></summary>
           <div>
             <p>
@@ -696,7 +705,38 @@ const schemaImages = await Promise.all(
     </div>
   )}
 
-  <!-- 2. Wijnspel, fles wijn of wijncursus -->
+  <!-- 2. Zo werkt het: the game in three photos, in view, right under the buy box (it was a closed block). -->
+  {stepPhotos.length > 0 && (
+    <section class="section-y" aria-labelledby="zo-title">
+      <div class="container-site">
+        <p class="eyebrow text-center">Zo werkt het</p>
+        <h2 id="zo-title" class="h2 mt-2 text-center">Proef blind. Raad. Onthul.</h2>
+        <ol class="photo-cards">
+          {/* The same image file as the step slide in the gallery (one URL, already loaded when you swiped), so the
+              block costs little HTML; the gallery slide carries the description of the photo. */}
+          {stepSlides.map((slide, i) => (
+            <li class="photo-card">
+              <img src={slide.main.src} width="720" height="720" alt="" loading="lazy" decoding="async" class="photo-card-img" />
+              <div class="photo-card-text">
+                <span class="photo-card-number" aria-hidden="true">{i + 1}</span>
+                <h3>{slide.step.title}</h3>
+                <p>{slide.step.text}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
+        <p class="mx-auto mt-6 max-w-2xl text-center text-sm text-muted">
+          Een avond duurt 60 tot 90 minuten. Daarna ken je de antwoorden, dus elke box speel je één keer.
+          {buyable.length > 1 && ' Het spel is in beide boxen hetzelfde: Standaard of Premium, in allebei zitten wijnen die we zelf graag drinken.'}
+        </p>
+        <p class="mt-3 text-center">
+          <a href="/hoe-werkt-het/" class="font-bold text-brand underline">De spelregels in 6 stappen</a>
+        </p>
+      </div>
+    </section>
+  )}
+
+  <!-- 3. Wijnspel, fles wijn of wijncursus -->
   <Compare />
 
   <!-- 5. Reviews -->

@@ -95,5 +95,7 @@ Geldt alleen zolang `SITE.campaign` in `src/lib/site.ts` op `blackfriday` staat,
 
 - De hero van de homepage draagt weinig tekst: de score, de titel met één korte tweede regel, de twee knoppen, de prijs en in het cadeauseizoen één kerstregel. Geen alinea en geen lijst (Sébastien, 1 december 2026).
 - De shop opent als een winkel, met weinig tekst: de titel, één regel, dan de boxen met foto, prijs en koopknop. Geen gecentreerde tekst. Vanaf tablet staat "Rood én wit samen" als derde kaart in dezelfde rij, even hoog, met beide dozen waar de andere kaarten hun foto hebben. Een sfeerfoto volgt. De lange teksten staan helemaal onderaan de pagina, klein en in twee kolommen.
-- Op de productpagina staan in de titelzone alleen de titel, de prijs en de score. De intro, de drie beloftes en de prijs per persoon staan onder de koopknop.
+- De productpagina zegt eerst wat het is, dan pas wat het kost (Sébastien, 1 december 2026: "als je erop landt ken je niets"). De eerste foto blijft de doos op de kist (rood) of op groenblauw (wit), met twee regels echte tekst onderaan op de foto: "In elke box" en "Het spel + 2 flessen wijn". Er komen geen andere foto's bij. In de titelzone staan de titel, één zin, drie feiten met een icoon (flessen, spelers, duur), de prijs en de score. De garantie, de intro en de prijs per persoon staan onder de koopknop.
+- Onder de koopzone staat "Zo werkt het" in drie foto's, zichtbaar en niet dichtgeklapt.
+- Geen voorraadwaarschuwingen en geen aftelklok op de productpagina.
 - Fotokaarten hebben geen wit kader: de foto vult de kaart.

@@ -16,6 +16,7 @@ variants:
     sku: "B001N Merlot/CS (6151300020091)-1"
     gtin13: "6151300020091"
     wooId: 15718
+    shopifyVariantId: 56144050651475
     group: druiven
     available: true
   - id: merlot-cabernet-premium
@@ -25,6 +26,7 @@ variants:
     sku: "B001D Merlot/CS Premium (6151303964972)"
     gtin13: "6151303964972"
     wooId: 2842
+    shopifyVariantId: 56144050684243
     group: druiven
     available: true
   - id: italie-spanje-standaard
@@ -34,6 +36,7 @@ variants:
     sku: "B003N It/Sp (6151306865801)-1"
     gtin13: "6151306865801"
     wooId: 13647
+    shopifyVariantId: 56144050717011
     group: landen
     available: true
 descriptions:

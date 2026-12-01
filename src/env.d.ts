@@ -3,8 +3,14 @@
 interface ImportMetaEnv {
   /** "true" on deploy previews and branch deploys: every page gets noindex. */
   readonly PUBLIC_NOINDEX?: string;
-  /** "none" (default) or "woocommerce". */
+  /** "none" (default), "woocommerce" or "shopify" (Shopify test, branch preview/shopify). */
   readonly PUBLIC_CHECKOUT_PROVIDER?: string;
+  /** Source of price and stock: "woocommerce" (default) or "shopify". */
+  readonly PUBLIC_COMMERCE?: string;
+  /** Shopify store domain, e.g. flavory-wine.myshopify.com (Netlify environment variable). */
+  readonly PUBLIC_SHOPIFY_STORE_DOMAIN?: string;
+  /** Public Storefront API access token of the Headless channel (Netlify environment variable). */
+  readonly PUBLIC_SHOPIFY_STOREFRONT_TOKEN?: string;
   /** WooCommerce shop URL (checkout, price and stock). */
   readonly PUBLIC_WOO_URL?: string;
 }

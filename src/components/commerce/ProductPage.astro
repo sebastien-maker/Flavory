@@ -773,7 +773,7 @@ const schemaImages = await Promise.all(
 
 <script>
   import { formatPrice, pricePerPerson } from '@/lib/site';
-  import { WOO_API_PROXY, parseStoreProducts, storeProductsPath } from '@/lib/commerce/woo';
+  import { fetchLiveStock } from '@/lib/commerce/stock';
   import { renderPrice } from '@/lib/commerce/price';
   import { track as trackEvent } from '@/lib/analytics';
 
@@ -920,14 +920,13 @@ const schemaImages = await Promise.all(
     if (radio) trackEvent('variant_selected', optionProperties(radio));
   });
 
-  // Live price and stock from WooCommerce (via the same-origin proxy). The HTML already has the build-time
-  // values, so a failed request changes nothing.
+  // Live price and stock from the shop (WooCommerce via the same-origin proxy, or Shopify). The HTML already
+  // has the build-time values, so a failed request changes nothing.
   const wooIds = radios.map((r) => Number(r.dataset.wooId)).filter(Boolean);
   if (wooIds.length > 0) {
-    fetch(`${WOO_API_PROXY}${storeProductsPath(wooIds)}`)
-      .then((res) => (res.ok ? res.json() : []))
-      .then((json: unknown) => {
-        const stock = parseStoreProducts(json);
+    fetchLiveStock(wooIds)
+      .then((stock) => {
+        if (stock.size === 0) return;
         for (const radio of radios) {
           // Not on sale yet, whatever WooCommerce says: the CMS decides when it opens.
           if (radio.dataset.comingSoon !== undefined) continue;

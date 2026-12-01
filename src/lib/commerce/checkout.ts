@@ -1,9 +1,10 @@
 // Checkout provider, set with PUBLIC_CHECKOUT_PROVIDER (netlify.toml).
 // Without a provider the cart shows a "coming soon" notice instead of sending the visitor on.
 import type { CartLine } from './cart';
+import { createShopifyCheckout } from './shopify';
 import { WOO_URL } from './woo';
 
-export type CheckoutProvider = 'none' | 'woocommerce';
+export type CheckoutProvider = 'none' | 'woocommerce' | 'shopify';
 
 export const checkoutProvider: CheckoutProvider =
   (import.meta.env.PUBLIC_CHECKOUT_PROVIDER as CheckoutProvider | undefined) ?? 'none';
@@ -20,4 +21,11 @@ export function createCheckoutUrl(lines: CartLine[]): string | null {
   if (lines.some((l) => !l.wooId)) return null;
   const items = lines.map((l) => `${l.wooId}:${l.quantity}`).join(',');
   return `${WOO_URL}${WOO_CHECKOUT_PATH}?flavory_cart=${encodeURIComponent(items)}`;
+}
+
+// The checkout page for these lines, or null when they cannot be bought online. Shopify needs a cart first
+// (one Storefront API call), so this is async for every provider.
+export async function startCheckout(lines: CartLine[]): Promise<string | null> {
+  if (checkoutProvider === 'shopify') return createShopifyCheckout(lines).catch(() => null);
+  return createCheckoutUrl(lines);
 }

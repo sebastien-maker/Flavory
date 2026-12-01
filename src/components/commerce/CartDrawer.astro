@@ -384,6 +384,7 @@ const contact = SITE.email
       reprice();
       loadUpsells();
       dialog.showModal();
+      prepareCheckout();
       track('cart_viewed', cartProperties(cart.lines()));
     }
     if (target.closest('[data-cart-close]') || target === dialog) dialog.close();
@@ -407,6 +408,7 @@ const contact = SITE.email
     reprice();
     loadUpsells();
     if (!dialog.open) dialog.showModal();
+    prepareCheckout();
     track('product_added_to_cart', {
       id: line.handle,
       name: line.name,
@@ -477,6 +479,22 @@ const contact = SITE.email
     else setTimeout(early, 1500);
   }
 
+  // Shopify needs a cart of its own before its checkout opens (one request). It is made as soon as the drawer
+  // opens and again shortly after each change while it is open, so "Afrekenen" usually finds the link ready
+  // and the checkout opens at once. A link that failed or no longer matches the cart is made again on the click.
+  let prepared: { key: string; url: Promise<string | null> } | undefined;
+  let prepareTimer: ReturnType<typeof setTimeout> | undefined;
+  const linesKey = (lines: CartLine[]) => lines.map((l) => `${l.wooId}:${l.quantity}`).join(',');
+  function prepareCheckout() {
+    if (checkoutProvider !== 'shopify') return;
+    const lines = cart.lines();
+    const key = linesKey(lines);
+    if (lines.length === 0 || prepared?.key === key) return;
+    prepared = { key, url: startCheckout(lines) };
+  }
+  const checkoutLink = async (lines: CartLine[]) =>
+    (prepared?.key === linesKey(lines) ? await prepared.url : null) ?? startCheckout(lines);
+
   const checkoutButton = $<HTMLButtonElement>('[data-cart-checkout]');
   const wait = $('[data-checkout-wait]');
   checkoutButton.addEventListener('click', async () => {
@@ -486,10 +504,10 @@ const contact = SITE.email
       return;
     }
     // Waiting screen until the checkout page has loaded; the button cannot be pressed twice. It shows before
-    // the link exists, because Shopify first needs a cart (one request).
+    // the link is known, in case the prepared Shopify cart is not ready yet.
     checkoutButton.disabled = true;
     wait.hidden = false;
-    const url = await startCheckout(lines);
+    const url = await checkoutLink(lines);
     if (!url) {
       checkoutButton.disabled = false;
       wait.hidden = true;
@@ -523,6 +541,11 @@ const contact = SITE.email
   });
 
   cart.subscribe(render);
+  cart.subscribe(() => {
+    if (!dialog.open) return;
+    clearTimeout(prepareTimer);
+    prepareTimer = setTimeout(prepareCheckout, 400);
+  });
   render(cart.lines());
   reprice();
 </script>

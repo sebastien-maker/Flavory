@@ -145,6 +145,8 @@ export function initAdvent(root: HTMLElement) {
 
   function showStep(name: string) {
     for (const step of root.querySelectorAll<HTMLElement>('[data-step]')) step.hidden = step.dataset.step !== name;
+    const stage = $('[data-stage]');
+    if (stage) stage.dataset.current = name;
   }
 
   function scrollToStage() {
@@ -164,41 +166,50 @@ export function initAdvent(root: HTMLElement) {
       new Date(`${ADVENT.launch}T12:00:00Z`),
     );
 
-  // ---- The big door and the calendar ----------------------------------------------------------------------
+  // ---- The calendar board ---------------------------------------------------------------------------------
 
-  function renderDoor() {
-    const door = $<HTMLButtonElement>('[data-big-door]');
-    if (!door || !me) return;
-    door.classList.remove('is-open');
+  const closedNote = () =>
+    me && me.today > last
+      ? 'De kalender is gesloten. Bedankt om mee te spelen!'
+      : `Het eerste deurtje gaat open op ${launchLabel()}. Tot dan!`;
+
+  function renderLead() {
+    if (!me) return;
     const today = me.today;
-    setText('[data-big-num]', String(Math.min(Math.max(today, first), last)));
     const played = me.doors[today];
+    let missed = false;
+    for (let d = first; me.open && d < Math.min(today, last + 1); d++) if (!me.doors[d]) missed = true;
+    const catchUp = missed ? ' Een dag gemist? Open dat deurtje alsnog: het telt voor de totale ranglijst.' : '';
     if (!me.open) {
-      door.disabled = true;
-      setText('[data-big-tap]', 'Nog dicht');
-      if (today > last) setText('[data-door-note]', 'De kalender is gesloten. Bedankt om mee te spelen!');
-      else setText('[data-door-note]', `Het eerste deurtje gaat open op ${launchLabel()}. Tot dan!`);
       setText('[data-lead]', 'Elke dag één deurtje, met een wijnvraag uit het Flavory-spel.');
+      setText('[data-door-note]', closedNote());
     } else if (played) {
-      door.disabled = false;
-      setText('[data-big-tap]', 'Bekijk je antwoord');
-      setText(
-        '[data-door-note]',
-        `Dit deurtje heb je al geopend: ${played.ok ? `juist, in ${formatTime(played.ms)}` : 'fout'}. ${
-          today < last ? `Morgen gaat deurtje ${today + 1} open.` : 'Dit was het laatste deurtje.'
-        }`,
-      );
       setText(
         '[data-lead]',
-        today < last ? 'Kom morgen terug voor het volgende deurtje.' : 'Proficiat, je haalde het einde!',
+        today < last ? `Kom morgen terug voor deurtje ${today + 1}.` : 'Proficiat, je haalde het einde!',
+      );
+      setText(
+        '[data-door-note]',
+        `Deurtje ${today}: ${played.ok ? `juist, in ${formatTime(played.ms)}` : 'fout'}.${catchUp}`,
       );
     } else {
-      door.disabled = false;
-      setText('[data-big-tap]', 'Tik om te openen');
-      setText('[data-door-note]', 'Eén kans per deurtje. De klok start zodra de vraag verschijnt.');
-      setText('[data-lead]', 'Open het deurtje van vandaag en antwoord zo snel mogelijk juist.');
+      setText('[data-lead]', `Tik op deurtje ${today} en antwoord zo snel mogelijk juist.`);
+      setText('[data-door-note]', `Eén kans per deurtje. De klok start zodra de vraag verschijnt.${catchUp}`);
     }
-    door.setAttribute('aria-label', `Open deurtje ${today}`);
+  }
+
+  /** Behind a door: a question mark, or your result once you played it. */
+  function fillHole(el: HTMLElement, result: DoorResult | undefined) {
+    const part = (className: string, text: string) => {
+      const span = document.createElement('span');
+      span.className = className;
+      span.textContent = text;
+      return span;
+    };
+    if (!result) el.replaceChildren(part('advent-hole-q', '?'));
+    else if (result.ok)
+      el.replaceChildren(part('advent-hole-mark', '✓'), part('advent-hole-time', formatTime(result.ms)));
+    else el.replaceChildren(part('advent-hole-mark', '✗'));
   }
 
   function renderGrid() {
@@ -206,26 +217,36 @@ export function initAdvent(root: HTMLElement) {
     for (const cell of root.querySelectorAll<HTMLButtonElement>('[data-cell]')) {
       const door = Number(cell.dataset.cell);
       const result = me.doors[door];
+      const shut = !result && (!me.open || door > me.today);
+      cell.classList.remove('is-tearing', 'is-shake');
+      cell.classList.toggle('is-open', Boolean(result));
+      cell.classList.toggle('is-today', me.open && door === me.today);
+      cell.dataset.ok = result ? String(result.ok) : '';
+      cell.setAttribute('aria-disabled', String(shut));
       const state = cell.querySelector<HTMLElement>('[data-cell-state]');
-      cell.classList.toggle('is-today', door === me.today);
-      cell.classList.toggle('is-done', Boolean(result));
-      if (result) cell.dataset.ok = String(result.ok);
-      let label: string;
-      if (result) {
-        label = result.ok ? `✓ ${formatTime(result.ms)}` : '✗';
-        cell.disabled = false;
-      } else if (door > me.today || !me.open) {
-        label = 'dicht';
-        cell.disabled = true;
-      } else {
-        label = door === me.today ? 'vandaag' : 'inhalen';
-        cell.disabled = false;
-      }
-      if (state) state.textContent = label;
-      cell.setAttribute(
-        'aria-label',
-        `Deurtje ${door}: ${result ? (result.ok ? `juist in ${formatTime(result.ms)}` : 'fout') : label}`,
-      );
+      if (state) fillHole(state, result);
+      let label = door === me.today ? 'vandaag' : 'inhalen';
+      if (result) label = result.ok ? `juist in ${formatTime(result.ms)}` : 'fout';
+      else if (shut) label = 'nog dicht';
+      cell.setAttribute('aria-label', `Deurtje ${door}: ${label}`);
+    }
+  }
+
+  /** A door that is still shut rattles, and the note says when it opens. */
+  function rattle(cell: HTMLElement, door: number) {
+    cell.classList.remove('is-shake');
+    void cell.offsetWidth;
+    cell.classList.add('is-shake');
+    setTimeout(() => cell.classList.remove('is-shake'), 500);
+    if (me) setText('[data-door-note]', me.open ? `Deurtje ${door} gaat pas open op ${door} december.` : closedNote());
+  }
+
+  /** On a small screen today's door can sit below the fold: bring it into view. */
+  function revealToday() {
+    if (!me?.open || me.doors[me.today]) return;
+    const cell = $(`[data-cell="${me.today}"]`);
+    if (cell && cell.getBoundingClientRect().bottom > innerHeight - 8) {
+      cell.scrollIntoView({ block: 'center', behavior: reducedMotion() ? 'auto' : 'smooth' });
     }
   }
 
@@ -432,23 +453,29 @@ export function initAdvent(root: HTMLElement) {
     if (busy || !me) return;
     busy = true;
     hideAfter();
-    scrollToStage();
     const played = Boolean(me.doors[door]);
     try {
       if (played) {
         // Already played: show the answer again, without a countdown.
+        scrollToStage();
         const { data } = await post<DoneReply | QuestionReply>({ action: 'question', door });
         if (data?.status === 'done') showResult(data, false);
         return;
       }
       // Wake the function now, so the question is not slowed down by a cold start after the countdown.
       void post({ action: 'warm' });
-      setText('[data-big-num]', String(door));
+      // Tear the door open where it is, then the countdown.
       showStep('door');
-      const bigDoor = $('[data-big-door]');
-      bigDoor?.classList.add('is-open');
-      if (!reducedMotion()) await sleep(550);
+      const cell = $(`[data-cell="${door}"]`);
+      if (cell) {
+        cell.classList.remove('is-shake');
+        cell.classList.add('is-tearing');
+        if ('vibrate' in navigator) navigator.vibrate(15);
+      }
+      if (!reducedMotion()) await sleep(900);
+      cell?.classList.replace('is-tearing', 'is-open');
 
+      scrollToStage();
       showStep('count');
       const count = $('[data-count]');
       const step = countdown / 3;
@@ -540,6 +567,7 @@ export function initAdvent(root: HTMLElement) {
 
     story = r.ok ? storyImage(r) : null;
     renderGrid();
+    renderLead();
     renderPanel();
     rankText = '';
     setText('[data-rank]', '');
@@ -776,12 +804,20 @@ export function initAdvent(root: HTMLElement) {
   // ---- Start ----------------------------------------------------------------------------------------------
 
   function wire() {
-    $('[data-big-door]')?.addEventListener('click', () => {
-      if (me) void play(Math.min(Math.max(me.today, first), last));
-    });
     for (const cell of root.querySelectorAll<HTMLButtonElement>('[data-cell]')) {
-      cell.addEventListener('click', () => void play(Number(cell.dataset.cell)));
+      cell.addEventListener('click', () => {
+        const door = Number(cell.dataset.cell);
+        if (!me) return;
+        if (!me.doors[door] && (!me.open || door > me.today)) rattle(cell, door);
+        else void play(door);
+      });
     }
+    $('[data-back]')?.addEventListener('click', () => {
+      renderLead();
+      renderGrid();
+      showStep('door');
+      scrollToStage();
+    });
     $<HTMLFormElement>('[data-list-form]')?.addEventListener('submit', (e) => void submitList(e as SubmitEvent));
     $('[data-story]')?.addEventListener('click', () => void shareStory());
     $('[data-edit-name]')?.addEventListener('click', () => {
@@ -815,11 +851,12 @@ export function initAdvent(root: HTMLElement) {
     }
     me = fetched;
     initTestBar(me.today);
-    renderDoor();
+    renderLead();
     renderGrid();
     renderWins();
     showStep('door');
     if (me.wins.length) $('[data-win]')?.focus({ preventScroll: true });
+    else revealToday();
     await loadBoard();
   }
 

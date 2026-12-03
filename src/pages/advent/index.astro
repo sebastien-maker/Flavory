@@ -5,6 +5,7 @@
 // questions and no answers. The script is src/lib/advent/play.ts. Not indexed: a page for one month.
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import { ADVENT, DOORS } from '@/lib/advent/calendar';
+import { BOARD, DECOR, SHAPES, gridArea } from '@/lib/advent/board';
 import { SITE } from '@/lib/site';
 import { breadcrumbs, webPage } from '@/components/seo/schema';
 import shareImage from '@/assets/images/products/wijnproeverij-thuis-rood/00-doos-op-kist.jpg';
@@ -66,23 +67,99 @@ const crumbs = [
         Open het deurtje van vandaag en antwoord zo snel mogelijk juist.
       </p>
 
-      <!-- The stage: the big door, the countdown, the question and the result, one at a time -->
-      <div class="advent-stage" data-stage>
+      <!-- The stage: the calendar board, the countdown, the question and the result, one at a time -->
+      <div class="advent-stage" data-stage data-current="door">
         <div data-step="door">
-          <button type="button" class="advent-door" data-big-door aria-label="Open het deurtje van vandaag">
-            <span class="advent-door-frame" aria-hidden="true">
-              <span class="advent-door-inside">
-                <span class="advent-door-glass">🍷</span>
-              </span>
-              <span class="advent-door-leaf">
-                <span class="advent-door-num" data-big-num></span>
-                <span class="advent-door-tap" data-big-tap>
-                  Tik om te openen
+          <!-- A cardboard calendar: die-cut doors with a perforated edge that tear open (src/lib/advent/board.ts) -->
+          <div class="advent-boardcard">
+            <svg class="advent-defs" width="0" height="0" aria-hidden="true" focusable="false">
+              <defs>
+                <radialGradient id="advent-hole" cx="50%" cy="40%" r="70%">
+                  <stop offset="0" stop-color="#5a0c18" />
+                  <stop offset="1" stop-color="#1c0306" />
+                </radialGradient>
+              </defs>
+            </svg>
+            <p class="advent-boardcard-head" aria-hidden="true">
+              Flavory · advent 2026
+            </p>
+            <div class="advent-doors" role="group" aria-label="De deurtjes van de kalender">
+              {BOARD.map((s) => (
+                <button
+                  type="button"
+                  class:list={['advent-cell', `is-${s.shape}`, { 'is-big': s.big }]}
+                  data-cell={s.door}
+                  style={`grid-area: ${gridArea(s)}; --tilt: ${s.tilt}deg`}
+                  aria-label={`Deurtje ${s.door}`}
+                >
+                  <span class="advent-hole" aria-hidden="true">
+                    <svg viewBox={SHAPES[s.shape].box} preserveAspectRatio="none">
+                      <path d={SHAPES[s.shape].d} />
+                    </svg>
+                    <span class="advent-hole-in" data-cell-state />
+                  </span>
+                  <span class="advent-flap" aria-hidden="true">
+                    <span class="advent-flap-front">
+                      <svg viewBox={SHAPES[s.shape].box} preserveAspectRatio="none">
+                        <path class="advent-fill" d={SHAPES[s.shape].d} />
+                        <path class="advent-perf" d={SHAPES[s.shape].d} vector-effect="non-scaling-stroke" />
+                      </svg>
+                      <span class="advent-cell-num">{s.door}</span>
+                    </span>
+                  </span>
+                  <span class="advent-crumbs" aria-hidden="true">
+                    <i />
+                    <i />
+                    <i />
+                  </span>
+                </button>
+              ))}
+              {DECOR.map((d) => (
+                <span class="advent-decor" style={`grid-area: ${gridArea(d)}`} aria-hidden="true">
+                  {d.kind === 'star' && (
+                    <svg viewBox="0 0 100 100">
+                      <path
+                        d="M50 20V80M20 50H80M29 29L71 71M71 29L29 71"
+                        stroke="currentColor"
+                        stroke-width="6"
+                        stroke-linecap="round"
+                        fill="none"
+                      />
+                      <circle cx="50" cy="50" r="9" fill="currentColor" />
+                    </svg>
+                  )}
+                  {d.kind === 'glass' && (
+                    <svg viewBox="0 0 100 100">
+                      <path d="M37 32H63Q61 46 50 51Q39 46 37 32Z" fill="currentColor" opacity="0.5" />
+                      <path
+                        d="M33 16H67Q70 46 50 58Q30 46 33 16Z"
+                        stroke="currentColor"
+                        stroke-width="5"
+                        stroke-linejoin="round"
+                        fill="none"
+                      />
+                      <path d="M50 58V82M36 84H64" stroke="currentColor" stroke-width="5" stroke-linecap="round" />
+                    </svg>
+                  )}
+                  {d.kind === 'bauble' && (
+                    <svg viewBox="0 0 100 100">
+                      <path
+                        d="M50 28Q50 16 58 14"
+                        stroke="currentColor"
+                        stroke-width="4"
+                        stroke-linecap="round"
+                        fill="none"
+                      />
+                      <rect x="43" y="28" width="14" height="10" rx="2" fill="currentColor" />
+                      <circle cx="50" cy="61" r="24" fill="currentColor" />
+                      <path d="M29 55Q50 66 71 55" stroke="#8e0f24" stroke-width="4" fill="none" />
+                    </svg>
+                  )}
                 </span>
-              </span>
-            </span>
-          </button>
-          <p class="advent-note" data-door-note>
+              ))}
+            </div>
+          </div>
+          <p class="advent-note" data-door-note aria-live="polite">
             Eén kans per deurtje. De klok start zodra de vraag verschijnt.
           </p>
         </div>
@@ -121,6 +198,9 @@ const crumbs = [
             <ul class="advent-options is-done" data-recap-options></ul>
             <p class="advent-explain" data-explain></p>
           </div>
+          <button type="button" class="advent-back" data-back>
+            Terug naar de kalender
+          </button>
         </div>
 
         <div data-step="wait" hidden>
@@ -252,22 +332,6 @@ const crumbs = [
         <ul class="advent-winner-list" data-winner-list></ul>
       </section>
 
-      <!-- The calendar itself -->
-      <section class="advent-calendar" aria-labelledby="calendar-title">
-        <h2 id="calendar-title" class="h3">
-          Alle deurtjes
-        </h2>
-        <p class="advent-small">Een dag gemist? Open het deurtje alsnog: het telt mee voor de totale ranglijst.</p>
-        <div class="advent-grid">
-          {DOORS.map((d) => (
-            <button type="button" class="advent-cell" data-cell={d} disabled>
-              <span class="advent-cell-num">{d}</span>
-              <span class="advent-cell-state" data-cell-state />
-            </button>
-          ))}
-        </div>
-      </section>
-
       <section class="advent-how" aria-labelledby="how-title">
         <h2 id="how-title" class="h4">
           Zo werkt het
@@ -299,8 +363,6 @@ const crumbs = [
 <style is:global>
   .advent {
     --kraft: #e4c49a;
-    --kraft-dark: #c49962;
-    --kraft-deep: #8b5a2b;
   }
   .advent-lead {
     margin-top: 0.5rem;
@@ -346,7 +408,7 @@ const crumbs = [
     user-select: all;
   }
 
-  /* The stage: pine green, like a cardboard calendar in the December colours of the site. */
+  /* The stage: pine green, the December colour of the site, for the countdown, the question and the result. */
   .advent-stage {
     position: relative;
     margin-top: 1rem;
@@ -365,93 +427,366 @@ const crumbs = [
     color: rgb(255 255 255 / 0.85);
   }
 
-  /* The big door. */
-  .advent-door {
-    display: block;
-    margin: 0 auto;
-    width: min(15rem, 70vw);
-    aspect-ratio: 4 / 5;
-    perspective: 900px;
-    -webkit-tap-highlight-color: transparent;
-    touch-action: manipulation;
+  /* In the first step the stage is the calendar itself: no green around it. */
+  .advent-stage[data-current='door'] {
+    background: none;
+    padding: 0;
+    color: var(--color-ink);
   }
-  .advent-door:focus-visible {
-    outline-offset: 6px;
-    outline-color: #fff;
+  .advent-stage[data-current='door'] .advent-note {
+    color: var(--color-muted);
   }
-  .advent-door-frame {
+
+  /* The board: a cardboard calendar printed in Flavory reds, with gold and cream, like the chocolate calendars of
+     old. The doors are die-cut shapes with a perforated edge; their numbers are scattered on purpose. */
+  .advent-defs {
+    position: absolute;
+  }
+  .advent-boardcard {
+    border-radius: var(--radius-card);
+    background:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='96' height='96'%3E%3Crect width='48' height='48' fill='%23c8001f'/%3E%3Crect x='48' width='48' height='48' fill='%238e0f24'/%3E%3Crect y='48' width='48' height='48' fill='%236d0a1c'/%3E%3Crect x='48' y='48' width='48' height='48' fill='%23a3001c'/%3E%3Ccircle cx='24' cy='27' r='10' fill='%238e0f24'/%3E%3Crect x='21' y='13' width='6' height='5' fill='%23d9ad55'/%3E%3Cpath d='M72 9L85 37H59Z' fill='%23d9ad55' opacity='.85'/%3E%3Cg stroke='%23faf4ed' stroke-width='2' stroke-linecap='round' opacity='.45'%3E%3Cpath d='M24 61v22M13 72h22M16 64l16 16M32 64L16 80'/%3E%3C/g%3E%3Cg fill='%23faf4ed' opacity='.3'%3E%3Ccircle cx='60' cy='60' r='2.5'/%3E%3Ccircle cx='84' cy='60' r='2.5'/%3E%3Ccircle cx='72' cy='72' r='2.5'/%3E%3Ccircle cx='60' cy='84' r='2.5'/%3E%3Ccircle cx='84' cy='84' r='2.5'/%3E%3C/g%3E%3C/svg%3E")
+        0 0 / 96px 96px,
+      #a3001c;
+    padding: 0.5rem 0.625rem 0.75rem;
+    box-shadow:
+      inset 0 0 0 4px rgb(0 0 0 / 0.14),
+      0 14px 30px rgb(0 0 0 / 0.25);
+  }
+  .advent-boardcard-head {
+    margin-bottom: 0.375rem;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: #f3d48a;
+  }
+  .advent-doors {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    grid-template-rows: repeat(6, 1fr);
+    gap: 0.375rem;
+    aspect-ratio: 5 / 6;
+  }
+  .advent-cell {
     position: relative;
     display: block;
     width: 100%;
     height: 100%;
-    border-radius: 0.75rem;
-    background: var(--kraft-deep);
-    box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+    transform: rotate(var(--tilt, 0deg));
+    perspective: 26rem;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
   }
-  .advent-door-inside {
-    position: absolute;
-    inset: 0.5rem;
-    display: grid;
-    place-items: center;
+  .advent-cell:focus-visible {
     border-radius: 0.5rem;
-    background: radial-gradient(circle, #5c1014, #2a0709);
-    font-size: 4rem;
+    outline: 3px solid #fff;
+    outline-offset: 2px;
   }
-  .advent-door-leaf {
+  .advent-cell svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+
+  /* Behind the door: a dark hole with a question mark, or your result once you played. */
+  .advent-hole path {
+    fill: url(#advent-hole);
+  }
+  .advent-hole-in {
     position: absolute;
     inset: 0;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    gap: 0.5rem;
-    border-radius: 0.75rem;
-    background:
-      repeating-linear-gradient(115deg, rgb(255 255 255 / 0.05) 0 2px, transparent 2px 7px),
-      linear-gradient(160deg, var(--kraft), var(--kraft-dark));
-    outline: 2px dashed rgb(139 90 43 / 0.55);
-    outline-offset: -0.75rem;
-    transform-origin: left center;
-    transition: transform 0.5s cubic-bezier(0.3, 0.7, 0.3, 1);
-    backface-visibility: hidden;
+    gap: 0.125rem;
+    font-weight: 700;
+    line-height: 1;
+    text-align: center;
+    color: #f3d48a;
   }
-  .advent-door.is-open .advent-door-leaf {
-    transform: rotateY(-105deg);
-  }
-  .advent-door:not(:disabled):hover .advent-door-leaf {
-    transform: rotateY(-8deg);
-  }
-  .advent-door.is-open:hover .advent-door-leaf {
-    transform: rotateY(-105deg);
-  }
-  /* The door number and the countdown are display type: larger than the six text sizes (game, not reading). */
-  .advent-door-num {
+  .advent-hole-q {
     font-family: var(--font-display);
-    font-size: 5rem;
+    font-size: 1.75rem;
+  }
+  .advent-hole-mark {
+    font-size: 1.375rem;
+  }
+  .advent-cell[data-ok='true'] .advent-hole-mark {
+    color: #7be29a;
+  }
+  .advent-cell[data-ok='false'] .advent-hole-mark {
+    color: #ff8a98;
+  }
+  .advent-hole-time {
+    font-size: 0.75rem;
+    font-variant-numeric: tabular-nums;
+    color: #faf4ed;
+  }
+  .advent-cell.is-big .advent-hole-q {
+    font-size: 3.5rem;
+  }
+  .advent-cell.is-big .advent-hole-mark {
+    font-size: 3rem;
+  }
+  .advent-cell.is-big .advent-hole-time {
+    font-size: 1rem;
+  }
+
+  /* The door: cream card with a red number in front, plain cardboard at the back. One face only (no 3D faces,
+     which some phones draw badly): once the door turns past its edge, the face takes the cardboard colour. */
+  .advent-cell {
+    --front: #fbf3e6;
+    --back: #c4ab8a;
+  }
+  .advent-flap,
+  .advent-flap-front {
+    position: absolute;
+    inset: 0;
+  }
+  .advent-flap {
+    transform-origin: left center;
+  }
+  .advent-fill {
+    fill: var(--front);
+  }
+  .advent-perf {
+    fill: none;
+    stroke: #a8865e;
+    stroke-width: 1.5;
+    stroke-dasharray: 4 3;
+    stroke-linejoin: round;
+  }
+  .advent-flap-front svg {
+    filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.35));
+  }
+  .advent-cell.is-open .advent-fill {
+    fill: var(--back);
+  }
+  .advent-cell.is-open .advent-perf,
+  .advent-cell.is-open .advent-cell-num {
+    opacity: 0;
+  }
+  /* Door numbers are display type: larger than the six text sizes (a game, not reading). */
+  .advent-cell-num {
+    position: absolute;
+    inset: 0;
+    display: grid;
+    place-items: center;
+    font-family: var(--font-display);
+    font-size: clamp(1.25rem, 5.5vw, 2rem);
     font-weight: 700;
     line-height: 1;
     color: var(--color-brand);
   }
-  .advent-door-tap {
-    border-radius: 999px;
-    background: var(--color-brand);
-    padding: 0.25rem 0.875rem;
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: #fff;
-    animation: advent-pulse 1.6s ease-in-out infinite;
+  /* The middle of a star and the label of a bottle sit lower than the middle of their box. */
+  .advent-cell.is-star .advent-cell-num,
+  .advent-cell.is-star .advent-hole-in {
+    padding-top: 14%;
   }
-  @keyframes advent-pulse {
-    50% {
-      transform: scale(1.06);
+  .advent-cell.is-star .advent-cell-num {
+    font-size: clamp(1rem, 4.4vw, 1.5rem);
+  }
+  .advent-cell.is-bottle .advent-cell-num,
+  .advent-cell.is-bottle .advent-hole-in {
+    padding-top: 44%;
+  }
+  .advent-cell.is-big .advent-cell-num {
+    font-size: clamp(2.75rem, 14vw, 4.75rem);
+  }
+  .advent-cell.is-big {
+    --front: #f4dc9b;
+  }
+  .advent-cell.is-big .advent-perf {
+    stroke: #b8913f;
+  }
+
+  /* Opened: the door hangs open on its hinge. Tearing: it sticks a moment, rips loose and swings open. */
+  .advent-cell.is-open {
+    z-index: 1;
+  }
+  .advent-cell.is-open .advent-flap {
+    transform: rotateY(-100deg) rotateZ(0deg);
+  }
+  .advent-cell.is-tearing {
+    z-index: 2;
+  }
+  .advent-cell.is-tearing .advent-flap {
+    animation: advent-tear 0.85s cubic-bezier(0.3, 0.7, 0.3, 1) forwards;
+  }
+  /* The swing from 22% to 66% is linear, so the door passes its edge (-90deg) at about 52%: there the face turns
+     to cardboard (advent-tear-face). */
+  @keyframes advent-tear {
+    0% {
+      transform: rotateY(0deg) rotateZ(0deg);
+    }
+    12% {
+      transform: rotateY(-8deg) rotateZ(-1.5deg);
+    }
+    22% {
+      transform: rotateY(-3deg) rotateZ(0.5deg);
+      animation-timing-function: linear;
+    }
+    66% {
+      transform: rotateY(-128deg) rotateZ(0deg);
+    }
+    84% {
+      transform: rotateY(-94deg) rotateZ(0deg);
+    }
+    100% {
+      transform: rotateY(-100deg) rotateZ(0deg);
     }
   }
-  .advent-door:disabled {
-    cursor: default;
+  .advent-cell.is-tearing .advent-fill {
+    animation: advent-tear-face 0.85s forwards;
   }
-  .advent-door:disabled .advent-door-tap {
-    animation: none;
-    background: var(--kraft-deep);
+  .advent-cell.is-tearing .advent-perf,
+  .advent-cell.is-tearing .advent-cell-num {
+    animation: advent-tear-print 0.85s forwards;
+  }
+  @keyframes advent-tear-face {
+    0%,
+    52% {
+      fill: var(--front);
+    }
+    53%,
+    100% {
+      fill: var(--back);
+    }
+  }
+  @keyframes advent-tear-print {
+    0%,
+    52% {
+      opacity: 1;
+    }
+    53%,
+    100% {
+      opacity: 0;
+    }
+  }
+  .advent-crumbs i {
+    position: absolute;
+    top: 50%;
+    right: 6%;
+    width: 0.3rem;
+    height: 0.25rem;
+    border-radius: 1px;
+    background: #fbf3e6;
+    opacity: 0;
+  }
+  .advent-crumbs i:nth-child(1) {
+    --dx: 0.9rem;
+    --dy: -1.1rem;
+  }
+  .advent-crumbs i:nth-child(2) {
+    --dx: 1.2rem;
+    --dy: 0.2rem;
+  }
+  .advent-crumbs i:nth-child(3) {
+    --dx: 0.7rem;
+    --dy: 1.2rem;
+  }
+  .advent-cell.is-tearing .advent-crumbs i {
+    animation: advent-crumb 0.7s 0.12s ease-out forwards;
+  }
+  @keyframes advent-crumb {
+    0% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translate(var(--dx), var(--dy)) rotate(200deg);
+    }
+  }
+
+  /* Today's door glows and now and then someone tries to pry it open. */
+  .advent-cell.is-today:not(.is-open) .advent-flap-front svg {
+    animation: advent-glow 1.6s ease-in-out infinite;
+  }
+  @keyframes advent-glow {
+    0%,
+    100% {
+      filter: drop-shadow(0 2px 1px rgb(0 0 0 / 0.35));
+    }
+    50% {
+      filter: drop-shadow(0 0 6px #ffd166) drop-shadow(0 0 2px #ffd166);
+    }
+  }
+  .advent-cell.is-today:not(.is-open):not(.is-tearing) .advent-flap {
+    animation: advent-pry 3.2s ease-in-out 1s infinite;
+  }
+  @keyframes advent-pry {
+    0%,
+    82%,
+    100% {
+      transform: none;
+    }
+    87% {
+      transform: rotateY(-14deg);
+    }
+    91% {
+      transform: rotateY(-3deg);
+    }
+    95% {
+      transform: rotateY(-9deg);
+    }
+  }
+
+  /* A door that is still shut rattles when you tap it. */
+  .advent-cell.is-shake {
+    animation: advent-rattle 0.45s ease-in-out;
+  }
+  @keyframes advent-rattle {
+    0%,
+    100% {
+      transform: rotate(var(--tilt, 0deg));
+    }
+    20% {
+      transform: rotate(calc(var(--tilt, 0deg) - 4deg));
+    }
+    40% {
+      transform: rotate(calc(var(--tilt, 0deg) + 4deg));
+    }
+    60% {
+      transform: rotate(calc(var(--tilt, 0deg) - 3deg));
+    }
+    80% {
+      transform: rotate(calc(var(--tilt, 0deg) + 2deg));
+    }
+  }
+
+  .advent-decor {
+    display: grid;
+    place-items: center;
+    color: #e3b961;
+  }
+  .advent-decor svg {
+    width: 70%;
+    height: 70%;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .advent-cell,
+    .advent-cell * {
+      animation: none !important;
+    }
+  }
+
+  .advent-back {
+    display: block;
+    margin: 1.25rem auto 0;
+    min-height: 2.75rem;
+    border-radius: 999px;
+    background: #fff;
+    padding: 0.5rem 1.25rem;
+    font-weight: 700;
+    color: var(--color-ink);
   }
 
   .advent-count {
@@ -706,7 +1041,6 @@ const crumbs = [
 
   .advent-board,
   .advent-winners,
-  .advent-calendar,
   .advent-how {
     margin-top: 2.5rem;
   }
@@ -783,58 +1117,6 @@ const crumbs = [
   }
   .advent-winner-list li {
     margin-top: 0.375rem;
-  }
-
-  .advent-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(4.25rem, 1fr));
-    gap: 0.5rem;
-    margin-top: 0.75rem;
-    border-radius: var(--radius-card);
-    background: var(--color-pine);
-    padding: 0.75rem;
-  }
-  .advent-cell {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    aspect-ratio: 1;
-    border-radius: 0.5rem;
-    background: linear-gradient(160deg, var(--kraft), var(--kraft-dark));
-    outline: 1px dashed rgb(139 90 43 / 0.6);
-    outline-offset: -0.3rem;
-    color: var(--color-brand);
-  }
-  .advent-cell-num {
-    font-family: var(--font-display);
-    font-size: 1.375rem;
-    font-weight: 700;
-    line-height: 1;
-  }
-  .advent-cell-state {
-    margin-top: 0.25rem;
-    font-size: 0.875rem;
-    font-weight: 700;
-    color: var(--color-ink);
-  }
-  .advent-cell:disabled {
-    opacity: 0.55;
-    cursor: default;
-  }
-  .advent-cell.is-today {
-    box-shadow: 0 0 0 3px #fff;
-  }
-  .advent-cell.is-done {
-    background: #fff;
-    outline-color: var(--color-line);
-  }
-  .advent-cell.is-done[data-ok='true'] .advent-cell-state {
-    color: var(--color-success);
-  }
-  .advent-cell.is-done[data-ok='false'] .advent-cell-state {
-    color: var(--color-brand);
   }
 </style>
 

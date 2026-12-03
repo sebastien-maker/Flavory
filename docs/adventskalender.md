@@ -9,6 +9,7 @@ Op `/advent/` opent elke dag van 4 tot en met 24 december 2026 één deurtje met
 | `src/lib/advent/calendar.ts`         | Data, startdag, einde, aftelling, lengte van de ranglijst. Gedeeld door pagina en functie.                                                                                        |
 | `src/lib/advent/questions.server.ts` | De 21 vragen met antwoord en uitleg. Alleen de functie leest dit bestand, dus niemand vindt de antwoorden in de broncode van de pagina. Nooit importeren in code voor de browser. |
 | `src/lib/advent/names.ts`            | Grappige namen voorstellen en ongepaste namen weigeren.                                                                                                                           |
+| `src/lib/advent/board.ts`            | Het kartonnen bord: waar elk deurtje staat (verspreid, zoals op een chocoladekalender), zijn vorm (koekje, ster, bol, fles) en zijn schuine stand.                                |
 | `src/lib/advent/play.ts`             | Alles wat in de browser gebeurt.                                                                                                                                                  |
 | `src/lib/advent/reglement.md`        | Het reglement, ook op `/advent/reglement/`.                                                                                                                                       |
 | `netlify/functions/advent.mts`       | De enige functie: vraag, antwoord, ranglijst, trekking, beheer.                                                                                                                   |
@@ -16,7 +17,7 @@ Op `/advent/` opent elke dag van 4 tot en met 24 december 2026 één deurtje met
 
 ## Hoe een spel loopt
 
-1. De speler tikt op het deurtje. Tijdens de aftelling 3-2-1 wordt de functie al gewekt, zodat de vraag niet trager komt door een koude start.
+1. De speler tikt op het deurtje van vandaag op het bord (het gloeit en wiebelt). Het scheurt open langs de perforatie, daarna telt de klok 3-2-1 af. Intussen wordt de functie al gewekt, zodat de vraag niet trager komt door een koude start. Een deurtje dat nog dicht is, rammelt.
 2. Na de aftelling vraagt de pagina de vraag op. Op dat moment start de klok op de server (`starts/<deurtje>/<speler>`, één keer geschreven). Laadt de speler de pagina opnieuw, dan loopt dezelfde klok verder.
 3. Het antwoord wordt één keer bewaard (`answers/<deurtje>/<speler>`). De tijd is het moment waarop het antwoord aankomt min het moment waarop de vraag vertrok. De klok op het scherm toont tienden van een seconde, maar telt niet.
 4. Bij het eerste antwoord krijgt de speler de voorgestelde grappige naam en staat hij meteen op de ranglijst. Hij kan die naam daarna veranderen.

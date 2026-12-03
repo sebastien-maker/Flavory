@@ -1,0 +1,351 @@
+---
+// The admin page of the advent calendar: players, winners with their e-mail address, prize codes, hiding a name,
+// marking a team member. Not linked, not indexed. On flavory.wine it only shows data with the key (Netlify
+// environment variable ADVENT_ADMIN_KEY), which you paste once on this device; elsewhere it shows test data.
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import { webPage } from '@/components/seo/schema';
+
+const path = '/advent/beheer/';
+const title = 'Beheer van de adventskalender';
+const description =
+  'Het beheer van de Flavory-adventskalender: spelers, dagwinnaars, de codes voor de prijzen en namen verbergen. Alleen voor Flavory, met een sleutel.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  noindex
+  schema={[webPage({ path, title, description })]}
+>
+  <section class="section-y container-site max-w-4xl" data-admin>
+    <h1 class="h2">Beheer van de adventskalender</h1>
+    <p class="mt-2 text-muted" data-env></p>
+
+    <form class="mt-6 flex flex-wrap items-end gap-3" data-key-form>
+      <label class="font-bold">
+        Sleutel
+        <input type="password" name="key" autocomplete="off" class="admin-input" data-key />
+      </label>
+      <button type="submit" class="btn-primary">
+        Toon
+      </button>
+      <button type="button" class="btn-outline" data-export>
+        Nieuwsbrief als CSV
+      </button>
+    </form>
+    <p class="mt-2 text-sm font-bold text-brand" data-msg aria-live="polite"></p>
+
+    <h2 class="h3 mt-10">Per deurtje</h2>
+    <div class="admin-scroll mt-3">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Deurtje</th>
+            <th>Prijsdag</th>
+            <th>Gespeeld</th>
+            <th>Juist</th>
+            <th>Kansen</th>
+            <th>Winnaar</th>
+            <th>E-mail</th>
+            <th>Code</th>
+          </tr>
+        </thead>
+        <tbody data-doors></tbody>
+      </table>
+    </div>
+
+    <h2 class="h3 mt-10">Totale ranglijst (top 20)</h2>
+    <div class="admin-scroll mt-3">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Naam</th>
+            <th>Juist</th>
+            <th>Tijd</th>
+            <th>E-mail</th>
+          </tr>
+        </thead>
+        <tbody data-total></tbody>
+      </table>
+    </div>
+
+    <h2 class="h3 mt-10">Codes voor de prijzen</h2>
+    <p class="mt-2 text-sm">
+      Eén code per regel, in de volgorde van de deurtjes: de eerste regel is deurtje 4, de laatste deurtje 24. Maak de
+      codes eerst aan in de shop: 100% korting op één box, één keer te gebruiken, gratis verzending.
+    </p>
+    <textarea
+      class="admin-input mt-2 h-60 font-mono"
+      aria-label="Codes voor de prijzen, één per regel, van deurtje 4 tot deurtje 24"
+      data-codes
+    ></textarea>
+    <button type="button" class="btn-outline mt-2" data-save-codes>
+      Bewaar de codes
+    </button>
+
+    <h2 class="h3 mt-10">Spelers</h2>
+    <p class="mt-2 text-sm">
+      Verberg een naam die niet kan. Markeer jezelf en je team als Team Flavory: jullie staan dan met een label op de
+      lijst en dingen niet mee.
+    </p>
+    <p class="mt-1 text-sm" data-counts></p>
+    <div class="admin-scroll mt-3">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Naam</th>
+            <th>Gespeeld</th>
+            <th>Juist</th>
+            <th>Meedingen</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody data-players></tbody>
+      </table>
+    </div>
+
+    <h2 class="h3 mt-10">Na de wedstrijd</h2>
+    <p class="mt-2 text-sm">
+      Het reglement belooft dat we alle e-mailadressen uiterlijk op 31 januari 2027 wissen. Exporteer eerst de
+      nieuwsbrieflijst (knop bovenaan) en mail de winnaars. Wissen kan pas na 24 december en is niet terug te draaien.
+    </p>
+    <button type="button" class="btn-outline mt-3" data-wipe>
+      Wis alle e-mailadressen
+    </button>
+    <p class="mt-2 text-sm font-bold text-brand" data-wipe-msg aria-live="polite"></p>
+  </section>
+</BaseLayout>
+
+<style>
+  .admin-input {
+    display: block;
+    margin-top: 0.25rem;
+    width: 100%;
+    min-height: 3rem;
+    border: 2px solid var(--color-line);
+    border-radius: 0.75rem;
+    background: #fff;
+    padding: 0.5rem 1rem;
+    font-size: 1rem;
+  }
+  .admin-scroll {
+    overflow-x: auto;
+  }
+  .admin-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.875rem;
+  }
+  .admin-table :is(th, td) {
+    border-bottom: 1px solid var(--color-line);
+    padding: 0.5rem;
+    text-align: left;
+    white-space: nowrap;
+  }
+</style>
+
+<script>
+  import { ADVENT, formatTime } from '@/lib/advent/calendar';
+
+  const API = '/.netlify/functions/advent';
+  const KEY = 'flavory-advent-key';
+  // Outside flavory.wine the test day of the page (?dag=8) goes along, like on the calendar itself.
+  const LIVE = ['flavory.wine', 'www.flavory.wine'].includes(location.hostname);
+  const sim = LIVE ? null : new URLSearchParams(location.search).get('dag');
+  const simQuery = sim && /^\d{1,2}$/.test(sim) ? `&dag=${sim}` : '';
+  const root = document.querySelector<HTMLElement>('[data-admin]');
+
+  type Overview = {
+    env: string;
+    today: number;
+    doors: {
+      door: number;
+      prizeDate: string;
+      played: number;
+      right: number;
+      drawn: boolean;
+      candidates: number | null;
+      winner: { id: string; name: string | null; email: string | null } | null;
+      code: string | null;
+    }[];
+    total: { id: string; name: string; right?: number; ms: number; email: string | null }[];
+    players: {
+      id: string;
+      name: string | null;
+      hidden: boolean;
+      team: boolean;
+      played: number;
+      right: number;
+      joined: boolean;
+    }[];
+    signups: number;
+    newsletter: number;
+    codes: string[];
+  };
+
+  if (root) {
+    const $ = <T extends Element = HTMLElement>(s: string) => root.querySelector<T>(s);
+    const keyInput = $<HTMLInputElement>('[data-key]');
+    const msg = (text: string) => {
+      const el = $('[data-msg]');
+      if (el) el.textContent = text;
+    };
+    let key = '';
+    try {
+      key = localStorage.getItem(KEY) ?? '';
+    } catch {
+      // No storage: paste the key each time.
+    }
+    if (keyInput) keyInput.value = key;
+    const headers = (): HeadersInit => (key ? { authorization: `Bearer ${key}` } : {});
+
+    const cell = (text: string) => {
+      const td = document.createElement('td');
+      td.textContent = text;
+      return td;
+    };
+
+    async function act(body: Record<string, unknown>) {
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers() },
+        body: JSON.stringify({ action: 'admin', ...body }),
+      });
+      if (!res.ok) msg(`Dat lukte niet (${res.status}).`);
+      return res.ok;
+    }
+
+    async function load() {
+      const res = await fetch(`${API}?a=admin${simQuery}`, { headers: headers() });
+      if (res.status === 401) return msg('Verkeerde sleutel.');
+      if (!res.ok) return msg(`Geen gegevens (${res.status}).`);
+      msg('');
+      const data = (await res.json()) as Overview;
+      const env = $('[data-env]');
+      if (env) {
+        const day =
+          data.today < ADVENT.firstDoor
+            ? 'De kalender is nog niet begonnen.'
+            : data.today > ADVENT.lastDoor
+              ? 'De kalender is afgelopen.'
+              : `Vandaag: deurtje ${data.today}.`;
+        env.textContent =
+          data.env === 'production' ? `Echte gegevens. ${day}` : `Testgegevens (e-mailadressen gemaskeerd). ${day}`;
+      }
+      $('[data-doors]')?.replaceChildren(
+        ...data.doors.map((d) => {
+          const tr = document.createElement('tr');
+          tr.append(
+            cell(String(d.door)),
+            cell(d.prizeDate.slice(5).split('-').reverse().join('/')),
+            cell(String(d.played)),
+            cell(String(d.right)),
+            cell(d.drawn ? String(d.candidates ?? 0) : 'nog niet getrokken'),
+            cell(d.winner?.name ?? (d.drawn ? 'niemand' : '')),
+            cell(d.winner?.email ?? ''),
+            cell(d.code ?? ''),
+          );
+          return tr;
+        }),
+      );
+      $('[data-total]')?.replaceChildren(
+        ...data.total.map((r, i) => {
+          const tr = document.createElement('tr');
+          tr.append(
+            cell(String(i + 1)),
+            cell(r.name),
+            cell(String(r.right ?? 0)),
+            cell(formatTime(r.ms)),
+            cell(r.email ?? ''),
+          );
+          return tr;
+        }),
+      );
+      const codes = $<HTMLTextAreaElement>('[data-codes]');
+      if (codes) codes.value = data.codes.join('\n');
+      const counts = $('[data-counts]');
+      if (counts) {
+        counts.textContent = `${data.players.length} spelers, ${data.signups} e-mailadressen, waarvan ${data.newsletter} voor de nieuwsbrief.`;
+      }
+      $('[data-players]')?.replaceChildren(
+        ...data.players.map((p) => {
+          const tr = document.createElement('tr');
+          const actions = document.createElement('td');
+          for (const [op, on, label] of [
+            ['hide', p.hidden, p.hidden ? 'Toon naam' : 'Verberg naam'],
+            ['team', p.team, p.team ? 'Geen team' : 'Team Flavory'],
+          ] as const) {
+            const b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'mr-3 font-bold text-brand underline';
+            b.textContent = label;
+            b.addEventListener('click', async () => {
+              if (await act({ op, id: p.id, value: !on })) void load();
+            });
+            actions.append(b);
+          }
+          tr.append(
+            cell(`${p.name ?? '(geen naam)'}${p.hidden ? ' (verborgen)' : ''}${p.team ? ' (team)' : ''}`),
+            cell(String(p.played)),
+            cell(String(p.right)),
+            cell(p.joined ? 'ja' : 'nee'),
+            actions,
+          );
+          return tr;
+        }),
+      );
+    }
+
+    $('[data-key-form]')?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      key = keyInput?.value.trim() ?? '';
+      try {
+        localStorage.setItem(KEY, key);
+      } catch {
+        // Not kept: fine.
+      }
+      void load();
+    });
+    $('[data-save-codes]')?.addEventListener('click', async () => {
+      const lines = ($<HTMLTextAreaElement>('[data-codes]')?.value ?? '').split('\n').map((l) => l.trim());
+      while (lines.length && !lines[lines.length - 1]) lines.pop();
+      if (await act({ op: 'codes', codes: lines })) {
+        await load();
+        msg('Codes bewaard.');
+      }
+    });
+    $('[data-export]')?.addEventListener('click', async () => {
+      const res = await fetch(`${API}?a=admin&export=nieuwsbrief`, { headers: headers() });
+      if (!res.ok) return msg(`Geen export (${res.status}).`);
+      const url = URL.createObjectURL(await res.blob());
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'advent-nieuwsbrief.csv';
+      a.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30_000);
+    });
+    $('[data-wipe]')?.addEventListener('click', async () => {
+      const out = $('[data-wipe-msg]');
+      const say = (text: string) => {
+        if (out) out.textContent = text;
+      };
+      const sure = window.confirm(
+        'Alle e-mailadressen van de adventskalender worden gewist, ook die voor de nieuwsbrief. Heb je de nieuwsbrieflijst al geëxporteerd en de winnaars gemaild? Dit kan niet ongedaan worden.',
+      );
+      if (!sure) return;
+      const res = await fetch(API, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json', ...headers() },
+        body: JSON.stringify({ action: 'admin', op: 'wipe', confirm: 'WISSEN' }),
+      });
+      if (res.status === 409) return say('Dat kan pas na 24 december.');
+      if (!res.ok) return say(`Dat lukte niet (${res.status}).`);
+      const reply = (await res.json()) as { deleted?: number };
+      await load();
+      say(`Gewist: ${reply.deleted ?? 0} e-mailadressen.`);
+    });
+    void load();
+  }
+</script>

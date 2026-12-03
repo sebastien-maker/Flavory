@@ -1,0 +1,42 @@
+---
+// The rules of the advent calendar. The text lives in one file, src/lib/advent/reglement.md. Not in the menu, not
+// indexed (astro.config.mjs keeps it out of the sitemap).
+import BaseLayout from '@/layouts/BaseLayout.astro';
+import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
+import { Content, frontmatter } from '@/lib/advent/reglement.md';
+import { breadcrumbs, webPage } from '@/components/seo/schema';
+import { formatDate } from '@/lib/site';
+
+const path = '/advent/reglement/';
+const title = 'Reglement van de adventskalender';
+const description =
+  'Het reglement van de Flavory-adventskalender: wie mag meedoen, hoe de ranglijst werkt, de dagprijs, de eindprijs, de trekking en wat we met je gegevens doen.';
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Adventskalender', path: '/advent/' },
+  { name: 'Reglement', path },
+];
+const updated = frontmatter.updated ? new Date(frontmatter.updated) : undefined;
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  path={path}
+  noindex
+  schema={[webPage({ path, title, description }), breadcrumbs(crumbs)]}
+>
+  <Breadcrumbs items={crumbs} />
+  <article class="section-y container-site max-w-3xl">
+    <h1 class="h2">{frontmatter.title}</h1>
+    {updated && <p class="mt-2 text-sm text-muted">Laatst bijgewerkt op {formatDate(updated)}</p>}
+    <div class="prose-flavory mt-6">
+      <Content />
+    </div>
+    <p class="mt-8">
+      <a href="/advent/" class="font-bold text-brand underline">
+        Terug naar de adventskalender
+      </a>
+    </p>
+  </article>
+</BaseLayout>

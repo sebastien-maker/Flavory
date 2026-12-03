@@ -1,14 +1,23 @@
 ---
 import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
-import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Faq from '@/components/ui/Faq.astro';
-import ColorChoice from '@/components/commerce/ColorChoice.astro';
+import Stars from '@/components/ui/Stars.astro';
+import Price from '@/components/commerce/Price.astro';
+import BoxPick from '@/components/commerce/BoxPick.astro';
+import DuoButton from '@/components/commerce/DuoButton.astro';
 import { fromPrice, getProducts, mainProducts } from '@/lib/content';
 import { SITE, formatPrice, freeShippingLine, pricePerPerson, shippingLine } from '@/lib/site';
 import { breadcrumbs, faqPage, webPage } from '@/components/seo/schema';
 import giftImage from '@/assets/images/site/cadeau-uitpakken.jpg';
+import glassesPhoto from '@/assets/images/site/kerst-glazen.jpg';
+import evening from '@/assets/images/site/avond-aan-tafel.jpg';
+import tastePhoto from '@/assets/images/site/kerst-proeven.jpg';
+import bagsPhoto from '@/assets/images/site/kerst-zakjes-a-b.jpg';
 
+// The general gift page, linked as "Cadeau" in the menu. Same fresh pop look as /cadeau/kerstcadeau/ (3 Dec 2026):
+// a framed white hero card, ink outlines with hard shadows, stickers and chips. Title, H1, the short answer, the
+// comparison table and the FAQ stay as they were for search.
 const path = '/cadeau/';
 const crumbs = [
   { name: 'Home', path: '/' },
@@ -21,6 +30,8 @@ const description =
 const allProducts = await getProducts();
 const products = mainProducts(allProducts);
 const lowestPrice = Math.min(...products.map(fromPrice));
+const lowestRegular = products.flatMap((p) => p.data.variants).find((v) => v.price === lowestPrice)?.regularPrice;
+const score = String(SITE.rating.value).replace('.', ',');
 const playersMin = Math.min(...products.map((p) => p.data.playersMin));
 const playersMax = Math.max(...products.map((p) => p.data.playersMax));
 
@@ -57,14 +68,20 @@ const comparison = [
 
 const reasons = [
   {
+    photo: evening,
+    alt: 'Vrienden rond een tafel met wijnglazen tijdens een Flavory-avond',
     title: 'Je geeft een avond, geen fles',
     text: 'De ontvanger zet twee glazen per persoon klaar en de avond vult zichzelf: proeven, raden en lachen met 2 tot 6 spelers.',
   },
   {
+    photo: tastePhoto,
+    alt: 'Een vrouw proeft met gesloten ogen een glas rode wijn',
     title: 'Geen wijnkennis nodig',
     text: 'Het spel legt stap voor stap uit hoe je kijkt, ruikt en proeft. Wie nog nooit bewust proefde, kan gewoon winnen.',
   },
   {
+    photo: bagsPhoto,
+    alt: 'Twee handen houden de flessen in hun stoffen zakjes A en B vast',
     title: 'De wijn zit erbij',
     text: 'In elke box zitten twee flessen wijn van 75 cl, anoniem verpakt in stoffen zakjes. Niemand hoeft nog naar de winkel.',
   },
@@ -136,133 +153,218 @@ const faq = [
     breadcrumbs(crumbs),
   ]}
 >
-  <Breadcrumbs items={crumbs} />
+  <!-- No visible breadcrumbs: the hero card sits right under the menu, as on /cadeau/kerstcadeau/. The
+       BreadcrumbList stays in the schema. -->
 
-  <!-- Hero -->
-  <section class="container-site grid items-center gap-6 pt-4 pb-8 md:grid-cols-2 md:gap-10 md:py-12">
-    <div>
-      <h1 class="h1">Wijnbox cadeau: een wijnproeverij om samen te openen</h1>
-      <p class="mt-3 text-lg">
-        Het wijnspel met twee flessen wijn van 75 cl erbij. De ontvanger nodigt vrienden uit, proeft blind en ontdekt
-        wie het verschil raadt.
-      </p>
-      <div class="mt-5">
-        <a href="#boxen" class="btn-primary">
-          Bekijk de boxen
-        </a>
+  <!-- 1. Hero card -->
+  <section class="gift-hero" aria-labelledby="hero-title">
+    <div class="container-site">
+      <div class="gift-hero-grid">
+        <div>
+          <p class="sticker">Een origineel wijncadeau</p>
+          <h1 id="hero-title" class="h1 mt-5 text-balance">
+            Wijnbox cadeau: een wijnproeverij om <span class="gift-mark">samen</span> te openen
+          </h1>
+          <p class="lead mt-4 max-w-xl">
+            Het wijnspel met twee flessen wijn van 75 cl erbij. De ontvanger nodigt vrienden uit, proeft blind en
+            ontdekt wie het verschil raadt.
+          </p>
+          <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+            <a href="#boxen" class="btn-primary">
+              Bekijk de boxen
+            </a>
+            <a href="#redenen-title" class="font-bold underline">
+              Waarom het werkt
+            </a>
+          </div>
+          <ul class="chips mt-8">
+            <li>
+              <a href="/reviews/" class="inline-flex items-center gap-1.5">
+                <Stars rating={SITE.rating.value} />
+                <span>
+                  <strong>{score}/5</strong> op Google
+                </span>
+              </a>
+            </li>
+            <li>
+              <span>
+                vanaf{' '}
+                <strong>
+                  <Price price={lowestPrice} regularPrice={lowestRegular} />
+                </strong>
+              </span>
+            </li>
+            {season && SITE.giftDeadline && (
+              <li>
+                <span class="usp-icon i-cadeau size-4" aria-hidden="true" />
+                {season.text} {SITE.giftDeadline}
+              </li>
+            )}
+          </ul>
+        </div>
+        <div class="gift-hero-photos">
+          <Image
+            src={giftImage}
+            alt="Iemand pakt een Flavory-wijnspel uit het cadeaupapier"
+            widths={[480, 720, 960, 1280]}
+            sizes="(min-width: 768px) 40vw, calc(100vw - 2rem)"
+            class="gift-hero-main"
+            loading="eager"
+            fetchpriority="high"
+          />
+          <Image src={glassesPhoto} alt="" widths={[240, 360]} sizes="10rem" class="gift-hero-inset" />
+          <span class="sticker -top-3 right-4 rotate-6" aria-hidden="true">
+            Geen wijnkennis nodig
+          </span>
+          <span class="sticker sticker-red right-6 -bottom-3 -rotate-3 md:bottom-16" aria-hidden="true">
+            2 flessen wijn erbij
+          </span>
+        </div>
       </div>
-      <p class="mt-3 text-sm">{freeShippingLine()}</p>
     </div>
-    <Image
-      src={giftImage}
-      alt="Iemand pakt een Flavory-wijnspel uit het cadeaupapier"
-      widths={[360, 540, 720]}
-      sizes="(min-width: 768px) 24rem, calc(100vw - 2rem)"
-      class="aspect-[4/5] w-full rounded-[var(--radius-card)] object-cover md:max-w-sm"
-      loading="eager"
-      fetchpriority="high"
-    />
   </section>
 
-  <!-- Drie redenen -->
-  <section class="section-y bg-white" aria-labelledby="redenen-title">
-    <div class="container-site max-w-3xl">
-      <h2 id="redenen-title" class="h2">
+  <!-- 2. Why: the short answer for search and AI, then three photo cards. -->
+  <section class="section-y bg-blush" aria-labelledby="redenen-title">
+    <div class="container-site">
+      <p class="sticker">Waarom</p>
+      <h2 id="redenen-title" class="h2 mt-4">
         Waarom een wijnbox een goed cadeau is
       </h2>
-      <p class="mt-3">{shortAnswer}</p>
-      <ul class="mt-5 grid gap-4">
+      <p class="mt-3 max-w-3xl">{shortAnswer}</p>
+      <ul class="gift-steps mt-8">
         {reasons.map((r) => (
-          <li class="rounded-xl bg-blush px-4 py-3">
-            <h3 class="font-sans text-lg font-bold">{r.title}</h3>
-            <p class="mt-1 text-sm">{r.text}</p>
+          <li>
+            <Image
+              src={r.photo}
+              alt={r.alt}
+              widths={[240, 360, 540]}
+              sizes="(min-width: 768px) 30vw, 7rem"
+              class="gift-step-img"
+            />
+            <div>
+              <h3 class="text-lg font-bold">{r.title}</h3>
+              <p class="mt-1 text-sm md:text-base">{r.text}</p>
+            </div>
           </li>
         ))}
       </ul>
     </div>
   </section>
 
-  <!-- De boxen -->
-  <section id="boxen" class="section-y scroll-mt-24 bg-blush" aria-labelledby="boxen-title">
-    <div class="container-site">
-      <ColorChoice products={allProducts} class="mx-auto" />
-    </div>
-  </section>
-
-  <!-- Levering, met het seizoensblok alleen als er een seizoen ingesteld staat -->
-  <section class="section-y bg-white" aria-labelledby="levering-title">
+  <!-- 3. The boxes straight into the cart, with the duo offer. -->
+  <section id="boxen" class="section-y scroll-mt-24 bg-white" aria-labelledby="boxen-title">
     <div class="container-site max-w-3xl">
-      <h2 id="levering-title" class="h2">
-        Rechtstreeks naar de ontvanger
+      <p class="sticker mx-auto">Kies je box</p>
+      <h2 id="boxen-title" class="h2 mt-4 text-center">
+        Rood of wit?
       </h2>
-      <p class="mt-3">
-        Vul bij het afrekenen het adres van de ontvanger in als leveradres. Jij krijgt de bevestiging en het
-        trackingnummer, zij krijgen de doos. Bestel je voor 12u, dan vertrekt het pakket dezelfde dag; levering duurt
-        meestal 1 à 3 werkdagen in België en Nederland.
+      <p class="mx-auto mt-3 max-w-xl text-center">
+        Twijfel je? Wit met Chardonnay of Sauvignon Blanc is de veiligste keuze. {freeShippingLine()}
       </p>
-      {season && (
-        <p class="mt-4 rounded-xl bg-blush p-4 font-bold">
-          {season.title}: {season.text} {SITE.giftDeadline}.
-        </p>
-      )}
-      <p class="mt-4">
-        <a href="/cadeau/kerstcadeau/" class="font-bold text-brand underline">
-          Het wijnspel als kerstcadeau
-        </a>
-      </p>
-      <p class="mt-2">
-        <a href="/blog/vijf-cadeaus-die-iedereen-geeft-en-een-dat-bijblijft/" class="font-bold text-brand underline">
-          Cadeaugids: vijf cadeaus die iedereen geeft, en één dat bijblijft
-        </a>
-      </p>
+      <BoxPick products={allProducts} quickAdd class="mt-6" />
+      <DuoButton wide class="mt-3" />
     </div>
   </section>
 
-  <!-- Vergelijking met andere wijncadeaus -->
-  <section class="section-y bg-blush" aria-labelledby="vergelijking-title">
+  <!-- 4. Delivery, with the season line only when a season is set. -->
+  <section class="section-y bg-blush" aria-labelledby="levering-title">
     <div class="container-site max-w-3xl">
-      <h2 id="vergelijking-title" class="h2">
+      <div class="pop p-6 md:p-8">
+        <p class="sticker">Levering</p>
+        <h2 id="levering-title" class="h2 mt-4">
+          Rechtstreeks naar de ontvanger
+        </h2>
+        <p class="mt-3">
+          Vul bij het afrekenen het adres van de ontvanger in als leveradres. Jij krijgt de bevestiging en het
+          trackingnummer, zij krijgen de doos. Bestel je voor 12u, dan vertrekt het pakket dezelfde dag; levering duurt
+          meestal 1 à 3 werkdagen in België en Nederland.
+        </p>
+        {season && SITE.giftDeadline && (
+          <p class="sticker sticker-red mt-5 -rotate-1">
+            {season.title}: {season.text} {SITE.giftDeadline}
+          </p>
+        )}
+        <ul class="mt-6 grid gap-2">
+          <li>
+            <a href="/cadeau/kerstcadeau/" class="font-bold text-brand underline">
+              Het wijnspel als kerstcadeau
+            </a>
+          </li>
+          <li>
+            <a
+              href="/blog/vijf-cadeaus-die-iedereen-geeft-en-een-dat-bijblijft/"
+              class="font-bold text-brand underline"
+            >
+              Cadeaugids: vijf cadeaus die iedereen geeft, en één dat bijblijft
+            </a>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Comparison with other wine gifts, in a framed card; the wine game row stands out. -->
+  <section class="section-y bg-white" aria-labelledby="vergelijking-title">
+    <div class="container-site max-w-4xl">
+      <p class="sticker">Vergelijk</p>
+      <h2 id="vergelijking-title" class="h2 mt-4">
         Wijnspel of een ander wijncadeau?
       </h2>
-      <p class="mt-3">
-        Twijfel je tussen een fles, een wijnpakket of een proeverij? Zo verschillen ze.
-      </p>
+      <p class="mt-3">Twijfel je tussen een fles, een wijnpakket of een proeverij? Zo verschillen ze.</p>
       <!-- On phones every row becomes a block, each cell with its column name above it. -->
-      <table class="mt-5 w-full text-left text-sm">
-        <caption class="sr-only">Het wijnspel vergeleken met andere wijncadeaus</caption>
-        <thead class="max-md:sr-only">
-          <tr class="border-b border-line">
-            <th scope="col" class="py-2 pr-4">Cadeau</th>
-            <th scope="col" class="py-2 pr-4">Wat je geeft</th>
-            <th scope="col" class="py-2 pr-4">Waar je rekening mee houdt</th>
-            <th scope="col" class="py-2">Samen beleven</th>
-          </tr>
-        </thead>
-        <tbody>
-          {comparison.map((row) => (
-            <tr class="border-b border-line align-top max-md:block max-md:py-3">
-              <th scope="row" class="py-2 pr-4 font-bold max-md:block max-md:py-1 max-md:text-base">{row.gift}</th>
-              {[
-                ['Wat je geeft', row.what],
-                ['Waar je rekening mee houdt', row.knowledge],
-                ['Samen beleven', row.together],
-              ].map(([label, value]) => (
-                <td
-                  data-label={label}
-                  class="py-2 pr-4 max-md:block max-md:py-1 max-md:before:block max-md:before:text-muted max-md:before:content-[attr(data-label)]"
-                >
-                  {value}
-                </td>
-              ))}
+      <div class="pop mt-6 overflow-hidden px-4 md:px-6">
+        <table class="w-full text-left text-sm">
+          <caption class="sr-only">Het wijnspel vergeleken met andere wijncadeaus</caption>
+          <thead class="max-md:sr-only">
+            <tr class="border-b-2 border-ink">
+              <th scope="col" class="py-3 pr-4">
+                Cadeau
+              </th>
+              <th scope="col" class="py-3 pr-4">
+                Wat je geeft
+              </th>
+              <th scope="col" class="py-3 pr-4">
+                Waar je rekening mee houdt
+              </th>
+              <th scope="col" class="py-3">
+                Samen beleven
+              </th>
             </tr>
-          ))}
-        </tbody>
-      </table>
+          </thead>
+          <tbody>
+            {comparison.map((row, i) => (
+              <tr
+                class:list={[
+                  'align-top max-md:block max-md:py-3',
+                  i === comparison.length - 1 ? 'font-bold' : 'border-b border-line',
+                ]}
+              >
+                <th scope="row" class="py-3 pr-4 font-bold max-md:block max-md:py-1 max-md:text-base">
+                  {row.gift}
+                </th>
+                {[
+                  ['Wat je geeft', row.what],
+                  ['Waar je rekening mee houdt', row.knowledge],
+                  ['Samen beleven', row.together],
+                ].map(([label, value]) => (
+                  <td
+                    data-label={label}
+                    class="py-3 pr-4 max-md:block max-md:py-1 max-md:before:block max-md:before:font-normal max-md:before:text-muted max-md:before:content-[attr(data-label)]"
+                  >
+                    {value}
+                  </td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   </section>
 
-  <!-- Vragen -->
-  <section class="section-y" aria-labelledby="faq-title">
+  <!-- 6. Questions -->
+  <section class="section-y bg-blush" aria-labelledby="faq-title">
     <div class="container-site max-w-3xl">
       <h2 id="faq-title" class="h2">
         Vragen over cadeau geven

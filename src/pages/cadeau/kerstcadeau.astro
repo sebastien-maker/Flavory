@@ -1,27 +1,29 @@
 ---
-import { Image, getImage } from 'astro:assets';
+import { Image } from 'astro:assets';
 import BaseLayout from '@/layouts/BaseLayout.astro';
 import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Faq from '@/components/ui/Faq.astro';
 import Stars from '@/components/ui/Stars.astro';
-import UspList from '@/components/ui/UspList.astro';
 import Price from '@/components/commerce/Price.astro';
 import BoxPick from '@/components/commerce/BoxPick.astro';
 import DuoButton from '@/components/commerce/DuoButton.astro';
 import Reviews from '@/components/sections/Reviews.astro';
-import { colourChoices, fromPrice, getProducts, mainProducts, productPath } from '@/lib/content';
-import { COLOUR_STYLES } from '@/lib/colour-choice';
+import { fromPrice, getProducts, mainProducts } from '@/lib/content';
 import { SITE, freeShippingLine } from '@/lib/site';
 import { breadcrumbs, faqPage, webPage } from '@/components/seo/schema';
-import heroPhoto from '@/assets/images/site/kerst-doos-nacht.jpg';
-import togetherPhoto from '@/assets/images/site/kerst-samen-uitpakken.jpg';
+import heroPhoto from '@/assets/images/site/kerst-cadeau-tonen.jpg';
 import bagsPhoto from '@/assets/images/site/kerst-zakjes-a-b.jpg';
-import cheersPhoto from '@/assets/images/site/kerst-klinken.jpg';
+import pourPhoto from '@/assets/images/site/kerst-blind-inschenken.jpg';
+import tastePhoto from '@/assets/images/site/kerst-proeven.jpg';
+import winnerPhoto from '@/assets/images/site/kerst-winnaar.jpg';
+import glassesPhoto from '@/assets/images/site/kerst-glazen.jpg';
 
 // Evergreen: no year in the URL, the title or the H1, so this page keeps working every December.
-// Landing page of the Google Ads search campaign "Kerst 2026 | Wijncadeau" (3 Dec 2026), in the premium look of
-// the home page: the pine hero with one photo of the November 2024 night shoot, the reasons as photo cards, the
-// boxes straight into the cart, reviews, questions.
+// Landing page of the Google Ads search campaign "Kerst 2026 | Wijncadeau" (3 Dec 2026). Those visitors search for
+// "wijn cadeau kerst" or "cadeau wijnliefhebber": they need a gift but do not know Flavory or the wine game yet.
+// So the page does not open like the home page (which speaks to people who already know the box). It follows the
+// question in their head: is this a good gift, what do I actually give, who is it for, do others like it, which
+// one do I take. The photos come from the November 2024 night shoot, on a light page.
 const path = '/cadeau/kerstcadeau/';
 const crumbs = [
   { name: 'Home', path: '/' },
@@ -38,35 +40,51 @@ const lowestPrice = Math.min(...products.map(fromPrice));
 const lowestRegular = products.flatMap((p) => p.data.variants).find((v) => v.price === lowestPrice)?.regularPrice;
 const playersMin = Math.min(...products.map((p) => p.data.playersMin));
 const playersMax = Math.max(...products.map((p) => p.data.playersMax));
-// Red left, white right, each straight to its product page, as in the home hero.
-const boxes = colourChoices(allProducts)
-  .map((choice) => ({ ...choice, style: COLOUR_STYLES[choice.label] }))
-  .sort((a, b) => (a.label === 'Rood' ? -1 : b.label === 'Rood' ? 1 : 0));
-const season = SITE.giftSeason === 'kerst' && SITE.giftDeadline;
+const deadline = SITE.giftSeason === 'kerst' ? SITE.giftDeadline : undefined;
 const score = String(SITE.rating.value).replace('.', ',');
 
-const hero = await getImage({ src: heroPhoto, width: 1600, widths: [480, 720, 960, 1280, 1600], format: 'webp' });
-const heroSizes = '(min-width: 768px) 60vw, 100vw';
+// What you give, in the words of the box contents of both products.
+const contents = [
+  'Twee flessen wijn van 75 cl, rood of wit',
+  'Twee stoffen zakjes A en B, zodat niemand weet welke wijn waar zit',
+  `Het spel met quizvragen, voor ${playersMin} tot ${playersMax} spelers`,
+  'Proefformulieren, wijntips en een mini-foodpairinggids',
+];
 
-// The three reasons, each on a photo of the night shoot.
-const reasons = [
+const steps = [
   {
-    photo: togetherPhoto,
-    alt: 'Vrienden met een glas rode wijn rond een Flavory-doos op een lage tafel',
-    title: 'Je geeft tijd samen',
-    text: 'Een fles is in een kwartier leeg. Dit is een avond van 60 tot 90 minuten waarin iedereen meedoet.',
+    photo: pourPhoto,
+    alt: 'Iemand houdt een fles in een stoffen zakje met de letter B vast boven de speeltafel',
+    title: 'Schenk blind in',
+    text: 'Fles A en fles B komen in hun zakje op tafel. Niemand weet welke wijn waar zit.',
   },
   {
-    photo: bagsPhoto,
-    alt: 'Twee handen houden de flessen in hun stoffen zakjes A en B vast',
-    title: 'Geen cadeaustress',
-    text: 'Je kiest rood of wit. Twee flessen wijn zitten erbij, in zakjes A en B. De rest doet het spel.',
+    photo: tastePhoto,
+    alt: 'Een vrouw proeft met gesloten ogen een glas rode wijn',
+    title: 'Kijk, ruik en proef',
+    text: 'Het spel leidt je door het proeven. Met de quizvragen verzamel je punten en tips.',
   },
   {
-    photo: cheersPhoto,
-    alt: 'Een groep klinkt met glazen witte wijn boven de speeltafel',
-    title: 'Ook voor Secret Santa',
-    text: 'Een avond proeven is een veiliger gok dan de zoveelste geurkaars, ook voor wie niets van wijn weet.',
+    photo: winnerPhoto,
+    alt: 'Een lachende speelster toont haar winnaarscertificaat aan tafel',
+    title: 'Ontmasker de wijnen',
+    text: 'Iedereen noteert een gok. Dan gaan de zakjes af en kroon je de winnaar.',
+  },
+];
+
+const audiences = [
+  {
+    title: 'De wijnliefhebber',
+    text: 'Wie veel wijn drinkt, denkt alles te herkennen. Blind wordt dat spannend: proef je het verschil tussen Merlot en Cabernet Sauvignon?',
+    quote: { text: 'Wij zijn eerder ervaren in wijnproeven maar het spel kon ons wel boeien!', author: 'Nele' },
+  },
+  {
+    title: 'Wie niets van wijn kent',
+    text: 'Geen voorkennis nodig. Het spel leert je kijken, ruiken en proeven, en de helft van de punten verdien je met quizvragen.',
+  },
+  {
+    title: "Het gezin, vrienden of collega's",
+    text: `Eén box is een avond voor ${playersMin} tot ${playersMax} spelers. Het cadeau wordt samen uitgepakt en meteen gespeeld.`,
   },
 ];
 
@@ -102,112 +120,173 @@ const faq = [
   title={title}
   description={description}
   path={path}
-  preloadImage={{ src: hero.src, srcset: hero.srcSet.attribute, sizes: heroSizes }}
   schema={[webPage({ path, title, description, type: 'CollectionPage' }), faqPage(path, faq), breadcrumbs(crumbs)]}
 >
   <Breadcrumbs items={crumbs} />
 
-  <!-- Hero on pine, as on the home page: the box on a crate in the garden at night fades into the green. Little
-       text: rating, title, one champagne line, the two buttons, the price and the Christmas line. -->
-  <section class="hero-home hero-gift" aria-labelledby="hero-title">
-    <div class="hero-photo">
-      <img
-        src={hero.src}
-        srcset={hero.srcSet.attribute}
-        sizes={heroSizes}
-        width={hero.attributes.width}
-        height={hero.attributes.height}
-        alt="Een Flavory-wijnspel op een houten kist in een tuin bij avond"
-        fetchpriority="high"
-        loading="eager"
-        decoding="async"
-      />
-    </div>
-    <div class="container-site hero-copy">
-      <a href="#reviews-title" class="hero-rating">
-        <Stars rating={SITE.rating.value} />
-        <span><strong>{score}/5</strong> uit {SITE.rating.count} reviews op Google</span>
-      </a>
-      <h1 id="hero-title" class="hero-title">
-        Het wijnspel als kerstcadeau
-        <span class="hero-sub">Geef een avond, geen fles.</span>
-      </h1>
-      <div class="hero-buy">
-        {
-          boxes.map(({ product, style }) => (
-            <a href={productPath(product.id)} class:list={['btn', style.button]}>
-              {style.cta}
+  <!-- 1. The search question first: a gift with wine. One button to the explanation, a text link for who is ready. -->
+  <section class="gift-hero" aria-labelledby="hero-title">
+    <div class="container-site gift-hero-grid">
+      <div>
+        <p class="eyebrow">Op zoek naar een cadeau met wijn?</p>
+        <h1 id="hero-title" class="h1 mt-3 text-balance">Kerstcadeau voor wie van wijn houdt</h1>
+        <p class="lead mt-4 max-w-xl">
+          Een fles is na een kwartier leeg. Met het wijnspel geef je een avond: twee wijnen blind proeven en samen
+          raden welke welke is.
+        </p>
+        <div class="mt-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+          <a href="#cadeau" class="btn-primary">Ontdek het cadeau</a>
+          <a href="#boxen" class="font-bold underline">Meteen kiezen</a>
+        </div>
+        <ul class="gift-hero-facts">
+          <li>
+            <a href="#reviews-title" class="inline-flex flex-wrap items-center gap-2 hover:underline">
+              <Stars rating={SITE.rating.value} />
+              <span><strong>{score}/5</strong> uit {SITE.rating.count} reviews op Google</span>
             </a>
-          ))
-        }
+          </li>
+          <li>
+            vanaf <strong><Price price={lowestPrice} regularPrice={lowestRegular} /></strong>, met twee flessen wijn
+            erbij
+          </li>
+          {deadline && <li>Bestel voor {deadline}, dan ligt het op tijd onder de boom.</li>}
+        </ul>
       </div>
-      <p class="mt-3 text-sm">
-        vanaf{' '}
-        <strong>
-          <Price price={lowestPrice} regularPrice={lowestRegular} />
-        </strong>{' '}
-        met twee flessen wijn erbij
-      </p>
-      {
-        season && (
-          <a href="#boxen" class="xmas-note">
-            <span class="usp-icon i-cadeau" aria-hidden="true" />
-            <span>
-              Op tijd onder de boom: <u>bestel voor {SITE.giftDeadline}</u>.
-            </span>
-          </a>
-        )
-      }
+      <div class="gift-hero-photos">
+        <Image
+          src={heroPhoto}
+          alt="Een vrouw toont lachend de doos van het Flavory-wijnspel aan tafel"
+          widths={[480, 720, 960, 1280]}
+          sizes="(min-width: 768px) 40vw, calc(100vw - 2rem)"
+          class="gift-hero-main"
+          loading="eager"
+          fetchpriority="high"
+        />
+        <Image
+          src={glassesPhoto}
+          alt=""
+          widths={[240, 360]}
+          sizes="10rem"
+          class="gift-hero-inset"
+        />
+      </div>
     </div>
   </section>
 
-  <!-- Why it fits under the tree: three photo cards from the night shoot. -->
-  <section class="section-y bg-cream" aria-labelledby="waarom-title">
+  <!-- 2. What you actually give: the contents and how the evening goes, for someone who has never seen the box. -->
+  <section id="cadeau" class="section-y scroll-mt-24 bg-white" aria-labelledby="cadeau-title">
     <div class="container-site">
-      <p class="eyebrow text-center">Drie redenen</p>
-      <h2 id="waarom-title" class="h2 mt-2 text-center">Waarom dit onder de boom past</h2>
-      <ul class="photo-cards">
+      <div class="grid items-center gap-8 md:grid-cols-2 md:gap-12">
+        <Image
+          src={bagsPhoto}
+          alt="Twee handen houden de flessen in hun stoffen zakjes A en B vast"
+          widths={[360, 540, 720]}
+          sizes="(min-width: 768px) 40vw, calc(100vw - 2rem)"
+          class="order-last aspect-[4/3] w-full rounded-[var(--radius-card)] object-cover object-[50%_40%] md:order-first md:aspect-[4/5] md:max-w-md"
+        />
+        <div>
+          <p class="eyebrow">Wat je geeft</p>
+          <h2 id="cadeau-title" class="h2 mt-2">Een wijnproeverij thuis, als spel</h2>
+          <p class="mt-4">
+            Alles voor één avond van 60 tot 90 minuten: twee wijnen die niemand herkent, een spel dat de avond leidt
+            en een winnaar op het einde.
+          </p>
+          <h3 class="mt-6 font-bold">Wat je krijgt</h3>
+          <ul class="gift-contents">
+            {contents.map((item) => <li>{item}</li>)}
+          </ul>
+        </div>
+      </div>
+
+      <h3 class="h3 mt-14 font-bold md:text-center">Zo verloopt de avond</h3>
+      <ol class="gift-steps">
         {
-          reasons.map((r) => (
-            <li class="photo-card">
+          steps.map((step, i) => (
+            <li>
               <Image
-                src={r.photo}
-                alt={r.alt}
-                widths={[360, 540, 720]}
-                sizes="(min-width: 768px) 30vw, calc(100vw - 2rem)"
-                class="photo-card-img"
+                src={step.photo}
+                alt={step.alt}
+                widths={[240, 360, 540]}
+                sizes="(min-width: 768px) 30vw, 7rem"
+                class="gift-step-img"
               />
-              <div class="photo-card-text">
-                <h3>{r.title}</h3>
-                <p>{r.text}</p>
+              <div>
+                <p class="flex items-center gap-2 font-bold">
+                  <span class="step-number" aria-hidden="true">
+                    {i + 1}
+                  </span>
+                  <span class="sr-only">Stap {i + 1}: </span>
+                  {step.title}
+                </p>
+                <p class="mt-2 text-sm md:text-base">{step.text}</p>
               </div>
             </li>
           ))
         }
-      </ul>
-      <p class="mt-8 text-center font-bold">
-        {playersMin} tot {playersMax} spelers · 60 tot 90 minuten · geen wijnkennis nodig
-      </p>
+      </ol>
     </div>
   </section>
 
-  <!-- The boxes straight into the cart, with the duo offer for free shipping, as on the home page. -->
+  <!-- 3. Who it is for: the doubt of someone who buys for another person. -->
+  <section class="section-y bg-cream" aria-labelledby="voorwie-title">
+    <div class="container-site">
+      <p class="eyebrow md:text-center">Voor wie</p>
+      <h2 id="voorwie-title" class="h2 mt-2 md:text-center">Voor wie is het een goed cadeau?</h2>
+      <ul class="mt-8 grid gap-4 md:grid-cols-3 md:gap-6">
+        {
+          audiences.map((a) => (
+            <li class="card p-5 md:p-6">
+              <h3 class="text-lg font-bold">{a.title}</h3>
+              <p class="mt-2">{a.text}</p>
+              {a.quote && (
+                <figure class="mt-4 border-l-2 border-brand pl-3 text-sm">
+                  <blockquote class="italic">“{a.quote.text}”</blockquote>
+                  <figcaption class="mt-1 text-muted">{a.quote.author}</figcaption>
+                </figure>
+              )}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
+  </section>
+
+  <!-- 4. Proof from players. -->
+  <Reviews heading="Wat spelers ervan vinden" authors={['sophie', 'ingrid', 'peter']} note={SITE.guarantee} />
+
+  <!-- 5. Only now the choice: the boxes straight into the cart, the duo offer and the gift promises. -->
   <section id="boxen" class="section-y scroll-mt-24 bg-white" aria-labelledby="boxen-title">
     <div class="container-site max-w-3xl">
-      <p class="eyebrow text-center">Kies je kerstcadeau</p>
-      <h2 id="boxen-title" class="h2 mt-2 text-center">Rood of wit? Of allebei.</h2>
+      <p class="eyebrow text-center">Bestellen</p>
+      <h2 id="boxen-title" class="h2 mt-2 text-center">Kies rood of wit</h2>
       <p class="mx-auto mt-3 max-w-xl text-center">{freeShippingLine()}</p>
       <BoxPick products={allProducts} quickAdd class="mt-6" />
       <DuoButton wide class="mt-3" />
-      <UspList playersMin={playersMin} playersMax={playersMax} class="mx-auto mt-6 w-fit" />
+      <ul class="usps mx-auto mt-6 w-fit">
+        <li>
+          <span class="usp-icon i-cadeau" aria-hidden="true" />
+          Stuur het rechtstreeks naar de ontvanger
+        </li>
+        {
+          deadline && (
+            <li>
+              <span class="usp-icon i-tijd" aria-hidden="true" />
+              Bestel voor {deadline}, op tijd onder de boom
+            </li>
+          )
+        }
+        <li>
+          <span class="usp-icon i-garantie" aria-hidden="true" />
+          {SITE.guarantee}
+        </li>
+      </ul>
       <p class="mt-6 text-center">
         <a href="/cadeau/" class="font-bold text-brand underline">Alle cadeau-ideeën van Flavory</a>
       </p>
     </div>
   </section>
 
-  <Reviews heading="Spelers aan het woord" authors={['ingrid', 'nele', 'charlotte']} note={SITE.guarantee} />
-
+  <!-- 6. The last doubts. -->
   <section class="section-y bg-cream" aria-labelledby="faq-title">
     <div class="container-site max-w-3xl">
       <h2 id="faq-title" class="h2">Vragen over het kerstcadeau</h2>

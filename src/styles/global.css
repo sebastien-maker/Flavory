@@ -204,6 +204,26 @@
       );
     }
   }
+  /* /cadeau/kerstcadeau/: the box on a crate at night (November 2024 shoot). The dark garden carries the black of
+     the shoot; the edges still fade into the same pine. Taller on a phone so the whole box shows, and from a
+     tablet the fade stops sooner so it does not cover the box. */
+  .hero-gift .hero-photo {
+    @apply aspect-[4/3] md:aspect-auto;
+  }
+  .hero-gift .hero-photo img {
+    @apply object-[50%_25%] md:object-[50%_12%];
+  }
+  @media (width >= 48rem) {
+    .hero-gift .hero-photo::after {
+      background: linear-gradient(
+        to right,
+        var(--color-pine),
+        rgb(31 74 58 / 0.85) 8%,
+        rgb(31 74 58 / 0.4) 18%,
+        rgb(31 74 58 / 0) 32%
+      );
+    }
+  }
   .hero-copy {
     @apply relative -mt-10 pb-10 md:mt-0 md:flex md:min-h-[40rem] md:flex-col md:justify-center md:py-16;
   }

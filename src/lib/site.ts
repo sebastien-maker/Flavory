@@ -67,7 +67,7 @@ export const SITE = {
   // Fill in together with campaign = 'blackfriday'. When the discount changes (a new step of the promotion),
   // change these values together with the sale prices in WooCommerce.
   // Week after Black Friday (Bart, 28 Nov 2026): 10% from Monday 30 November to Sunday 6 December.
-  // Then a week of 10% with the code XMAS (Sébastien, 4 Dec 2026): buyers type the code themselves at checkout.
+  // Then 10% with the code XMAS until Christmas Eve (Sébastien, 4 Dec 2026): buyers type the code themselves at checkout.
   // The full prices stand in Shopify (no compare-at price) and the code is a Shopify discount code.
   blackFriday: {
     // The promotion in one sentence, for example 'Black Friday: 20% korting op het wijnspel'.
@@ -85,7 +85,7 @@ export const SITE = {
     // The same moment for the countdown: the end of that day, Brussels time. Empty: no countdown.
     endsAt: '' as string,
     // Without an end date: one urgent sentence that names no date. It must stay true, so no stock claims.
-    hurry: 'Alleen deze week.' as string,
+    hurry: 'Alleen tot Kerstmis.' as string,
     // Short label on the box cards, for example '-20%'. Empty: no label.
     badge: '-10%' as string,
     // What happens after endDate, in one sentence. Empty: nothing is said about it.

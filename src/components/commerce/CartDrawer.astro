@@ -35,7 +35,7 @@ const contact = SITE.email
       </button>
     </div>
 
-    {promo && SITE.blackFriday.code && <PromoCode class="mx-5 mt-3" />}
+    {promo && SITE.blackFriday.code && <PromoCode class="mx-5 mt-3" place="cart" />}
     {promo && !SITE.blackFriday.code && (
       <p class="border-b border-line bg-white px-5 py-2 text-sm font-bold">
         {promo}

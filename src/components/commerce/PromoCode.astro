@@ -6,6 +6,8 @@ import { SITE } from '@/lib/site';
 
 interface Props {
   class?: string;
+  /** Where the box stands, for the PostHog event promo_code_copied. */
+  place: 'product' | 'cart';
 }
 
 const { offer, code, hurry, endDate } = SITE.blackFriday;
@@ -25,6 +27,7 @@ const active = SITE.campaign === 'blackfriday' && offer && code;
         type="button"
         class="shrink-0 rounded-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-extrabold tracking-wide hover:bg-blush"
         data-copy-code={code}
+        data-copy-place={Astro.props.place}
         aria-label={`Code ${code} kopiëren`}
       >
         <span data-copy-label>{code}</span> ⧉
@@ -34,12 +37,16 @@ const active = SITE.campaign === 'blackfriday' && offer && code;
 }
 
 <script>
-  // One listener for every copy button on the page (product page and cart).
+  import { track } from '@/lib/analytics';
+
+  // One listener for every copy button on the page (product page and cart). Each click goes to PostHog as
+  // promo_code_copied, so we see how many visitors take the code (Sébastien, 4 Dec 2026).
   document.addEventListener('click', (e) => {
     const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-code]');
     const label = button?.querySelector<HTMLElement>('[data-copy-label]');
     if (!button || !label) return;
     const code = button.dataset.copyCode ?? '';
+    track('promo_code_copied', { code, place: button.dataset.copyPlace ?? '' });
     void navigator.clipboard
       ?.writeText(code)
       .then(() => {

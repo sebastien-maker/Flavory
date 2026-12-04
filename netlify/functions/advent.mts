@@ -5,8 +5,8 @@
 //   <env>/starts/<door>/<player>    when the question was sent: the clock runs here, not on the phone
 //   <env>/answers/<door>/<player>   the one answer to that door, written only once
 //   <env>/emails/<hash>             the e-mail address, the newsletter choice and the players who used it
-//   <env>/draws/<door>              the daily winner, drawn once, the day after the prize day of the door
-//   <env>/codes                     the prize codes of the shop, one per door, set on the admin page
+//   <env>/weekdraws/<week>          the winner of the box of a week, drawn once, the day after its last door
+//   <env>/codes                     the prize codes of the shop, one per week, set on the admin page
 // <env> is "production" on flavory.wine and "test" everywhere else (deploy previews, netlify dev). Outside production
 // a test day can be chosen (?dag=10), so every door can be tried before December.
 // Privacy: no IP address, no cookies, nothing logged. E-mail addresses only in emails/, never in a public reply.
@@ -16,8 +16,11 @@ import {
   ADVENT,
   DOORS,
   PLAYER_ID,
+  WEEKS,
+  type Week,
   brusselsDate,
   doorDate,
+  drawDate,
   doorOfDate,
   isDoor,
   prizeDate,
@@ -38,7 +41,8 @@ type Player = {
 };
 type Start = { t0: number; order: number[]; date: string; late: boolean };
 type Answer = { choice: number; ok: boolean; ms: number; late: boolean; at: string };
-type Draw = { winner: string | null; email: string | null; candidates: number; at: string };
+/** `candidates`: e-mail addresses with at least one lot; `tickets`: all lots, one per right answer on its prize day. */
+type Draw = { winner: string | null; email: string | null; candidates: number; tickets?: number; at: string };
 type Signup = { email: string; newsletter: boolean; at: string; players: string[] };
 type Store = ReturnType<typeof getStore>;
 
@@ -59,7 +63,11 @@ const masked = (email: string) => email.replace(/^(.)[^@]*/, '$1***');
 
 /** Brussels date and door of "today": the real day, or outside production the test day of ?dag= or "sim". */
 function today(production: boolean, sim: unknown): { date: string; door: number } {
-  if (!production && isDoor(Number(sim))) return { date: doorDate(Number(sim)), door: Number(sim) };
+  // Test day 25 is the day after the calendar: the last weekly draw and the final winner.
+  const simDay = Number(sim);
+  if (!production && (isDoor(simDay) || simDay === ADVENT.lastDoor + 1)) {
+    return { date: doorDate(simDay), door: simDay };
+  }
   const date = brusselsDate();
   return { date, door: doorOfDate(date) };
 }
@@ -121,51 +129,67 @@ async function writePlayer(store: Store, env: string, player: string, doc: Playe
 }
 
 /**
- * Draw the daily prizes that are due: every door whose prize day is over and that has no draw yet. One ticket per
- * e-mail address among the right answers given on the prize day by players who joined by the end of that day.
- * Team members and earlier winners are left out. Each draw is written once and never redone.
+ * The lots of a week: one per e-mail address and door, for every door of the week answered right on its prize day
+ * by a player who left the address by the end of that day. Team members and the addresses in `skip` (earlier
+ * winners) are left out.
+ */
+function weekLots(players: Map<string, Player>, week: Week, skip: Set<string>) {
+  const seen = new Set<string>();
+  const lots: { email: string; player: string }[] = [];
+  for (const [id, p] of players) {
+    if (!p.email || p.team || skip.has(p.email) || !p.joinedAt) continue;
+    const joined = brusselsDate(new Date(p.joinedAt));
+    for (let door = week.first; door <= week.last; door++) {
+      const result = p.doors[door];
+      if (!result?.ok || result.late || joined > prizeDate(door)) continue;
+      const key = `${p.email}:${door}`;
+      if (seen.has(key)) continue;
+      seen.add(key);
+      lots.push({ email: p.email, player: id });
+    }
+  }
+  return { lots, candidates: new Set(lots.map((l) => l.email)).size };
+}
+
+/**
+ * Draw the weekly prizes that are due: every week whose last door is over and that has no draw yet. Every lot has
+ * the same chance, so a player with more right days has more chance. Speed does not count. Earlier weekly winners
+ * are left out. Each draw is written once and never redone.
  */
 async function drawDue(store: Store, env: string, day: { date: string }) {
-  const due = DOORS.filter((door) => prizeDate(door) < day.date);
+  const due = WEEKS.filter((week) => drawDate(week) <= day.date);
   if (!due.length) return;
   const existing = await Promise.all(
-    due.map((door) => store.get(`${env}/draws/${door}`, { type: 'json' }) as Promise<Draw | null>),
+    due.map((week) => store.get(`${env}/weekdraws/${week.week}`, { type: 'json' }) as Promise<Draw | null>),
   );
   if (existing.every(Boolean)) return;
   const players = await allPlayers(store, env, true);
   const won = new Set(existing.filter((d): d is Draw => Boolean(d?.email)).map((d) => d.email as string));
-  for (const [i, door] of due.entries()) {
-    const done = existing[i];
-    if (done) continue;
-    const tickets = new Map<string, string>();
-    for (const [id, p] of players) {
-      const result = p.doors[door];
-      if (!result?.ok || result.late || !p.email || p.team) continue;
-      if (!p.joinedAt || brusselsDate(new Date(p.joinedAt)) > prizeDate(door)) continue;
-      if (won.has(p.email) || tickets.has(p.email)) continue;
-      tickets.set(p.email, id);
-    }
-    const list = [...tickets.entries()];
-    const pick = list.length ? list[randomInt(list.length)] : undefined;
+  for (const [i, week] of due.entries()) {
+    if (existing[i]) continue;
+    const { lots, candidates } = weekLots(players, week, won);
+    const pick = lots.length ? lots[randomInt(lots.length)] : undefined;
     const draw: Draw = {
-      winner: pick?.[1] ?? null,
-      email: pick?.[0] ?? null,
-      candidates: list.length,
+      winner: pick?.player ?? null,
+      email: pick?.email ?? null,
+      candidates,
+      tickets: lots.length,
       at: new Date().toISOString(),
     };
-    const { modified } = await store.setJSON(`${env}/draws/${door}`, draw, { onlyIfNew: true });
+    const { modified } = await store.setJSON(`${env}/weekdraws/${week.week}`, draw, { onlyIfNew: true });
     if (modified && draw.email) won.add(draw.email);
   }
 }
 
+/** The weekly draws so far, by week number. */
 async function allDraws(store: Store, env: string): Promise<Map<number, Draw>> {
   const draws = await Promise.all(
-    DOORS.map((door) => store.get(`${env}/draws/${door}`, { type: 'json' }) as Promise<Draw | null>),
+    WEEKS.map((week) => store.get(`${env}/weekdraws/${week.week}`, { type: 'json' }) as Promise<Draw | null>),
   );
   const map = new Map<number, Draw>();
   draws.forEach((draw, i) => {
-    const door = DOORS[i];
-    if (draw && door !== undefined) map.set(door, draw);
+    const week = WEEKS[i];
+    if (draw && week) map.set(week.week, draw);
   });
   return map;
 }
@@ -173,7 +197,8 @@ async function allDraws(store: Store, env: string): Promise<Map<number, Draw>> {
 async function codes(store: Store, env: string): Promise<string[]> {
   return (((await store.get(`${env}/codes`, { type: 'json' })) as { codes?: string[] } | null)?.codes ?? []).slice();
 }
-const codeFor = (list: string[], door: number) => list[door - ADVENT.firstDoor] || null;
+/** The prize code of a week: the first line on the admin page is week 1. */
+const codeFor = (list: string[], week: number) => list[week - 1] || null;
 
 type Ranked = { id: string; name: string; ms: number; team: boolean; right?: number };
 
@@ -250,9 +275,9 @@ export default async (request: Request, context: { deploy?: { context?: string }
       const total = totalList(players);
       const winners = [...draws.entries()]
         .filter(([, d]) => d.winner)
-        .map(([d, draw]) => {
+        .map(([week, draw]) => {
           const p = draw.winner ? players.get(draw.winner) : undefined;
-          return { door: d, name: p && !p.hidden ? p.name : null };
+          return { week, name: p && !p.hidden ? p.name : null };
         });
       const ended = production ? Date.now() >= Date.parse(ADVENT.end) : day.door > ADVENT.lastDoor;
       const champion = ended ? totalList(players, true)[0] : undefined;
@@ -289,7 +314,7 @@ export default async (request: Request, context: { deploy?: { context?: string }
       ]);
       const wins = [...draws.entries()]
         .filter(([, d]) => d.winner === player)
-        .map(([door]) => ({ door, code: codeFor(list, door) }));
+        .map(([week]) => ({ week, code: codeFor(list, week) }));
       return json(200, {
         today: day.door,
         open: isOpen(production, day),
@@ -414,7 +439,7 @@ export default async (request: Request, context: { deploy?: { context?: string }
     return json(200, { status: 'ok', name: check.name });
   }
 
-  // Joining the daily draw: e-mail address, 18+ and the rules (one box), newsletter apart and not ticked.
+  // Joining the weekly draw and the final prize: e-mail address, 18+ and the rules, newsletter apart and not ticked.
   if (action === 'join') {
     if (input['website']) return json(200, { status: 'ok' }); // A field people never see: a bot filled it in.
     const email = typeof input['email'] === 'string' ? input['email'].trim().toLowerCase() : '';
@@ -470,7 +495,7 @@ async function admin(
     const op = input['op'];
     if (op === 'codes') {
       const list = Array.isArray(input['codes'])
-        ? (input['codes'] as unknown[]).map((c) => (typeof c === 'string' ? c.trim() : '')).slice(0, DOORS.length)
+        ? (input['codes'] as unknown[]).map((c) => (typeof c === 'string' ? c.trim() : '')).slice(0, WEEKS.length)
         : [];
       if (list.some((c) => c.length > 40)) return json(400, { status: 'invalid' });
       await store.setJSON(`${env}/codes`, { codes: list });
@@ -487,7 +512,7 @@ async function admin(
     }
     if (op === 'wipe') {
       // Every e-mail address goes, as the rules promise (article 9): the addresses themselves and their hashes on
-      // the players and the draws. On flavory.wine only once the calendar is over; export the newsletter list first.
+      // the players and the weekly draws. On flavory.wine only once the calendar is over; export the newsletter list first.
       if (production && Date.now() < Date.parse(ADVENT.end)) return json(409, { status: 'too-early' });
       if (input['confirm'] !== 'WISSEN') return json(400, { status: 'invalid' });
       const keys = (await store.list({ prefix: `${env}/emails/` })).blobs.map((b) => b.key);
@@ -505,7 +530,7 @@ async function admin(
       await Promise.all(
         [...draws.entries()]
           .filter(([, d]) => d.email)
-          .map(([door, d]) => store.setJSON(`${env}/draws/${door}`, { ...d, email: null })),
+          .map(([week, d]) => store.setJSON(`${env}/weekdraws/${week}`, { ...d, email: null })),
       );
       return json(200, { status: 'ok', deleted: keys.length });
     }
@@ -536,15 +561,22 @@ async function admin(
 
   const doors = DOORS.map((door) => {
     const ranking = dayList(players, door);
-    const draw = draws.get(door);
+    return { door, prizeDate: prizeDate(door), played: ranking.played, right: ranking.right };
+  });
+  const won = new Set([...draws.values()].map((d) => d.email).filter((e): e is string => Boolean(e)));
+  const weeks = WEEKS.map((week) => {
+    const draw = draws.get(week.week);
     const winner = draw?.winner ? players.get(draw.winner) : undefined;
+    // Before the draw: the lots so far, without the winners of earlier weeks.
+    const sofar = draw ? null : weekLots(players, week, won);
     return {
-      door,
-      prizeDate: prizeDate(door),
-      played: ranking.played,
-      right: ranking.right,
+      week: week.week,
+      first: week.first,
+      last: week.last,
+      drawDate: drawDate(week),
       drawn: Boolean(draw),
-      candidates: draw?.candidates ?? null,
+      candidates: draw ? draw.candidates : (sofar?.candidates ?? 0),
+      tickets: draw ? (draw.tickets ?? null) : (sofar?.lots.length ?? 0),
       winner:
         draw?.winner && winner
           ? {
@@ -553,7 +585,7 @@ async function admin(
               email: draw.email ? show(emailOf.get(draw.email) ?? '') : null,
             }
           : null,
-      code: codeFor(list, door),
+      code: codeFor(list, week.week),
     };
   });
   const total = totalList(players)
@@ -580,6 +612,7 @@ async function admin(
     today: day.door,
     open: isOpen(production, day),
     doors,
+    weeks,
     total,
     players: people,
     signups: signups.length,

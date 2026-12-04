@@ -2,7 +2,7 @@
 // keeps the clock, the answers, the ranking and the draw; this script only shows them. On the device it keeps one
 // random player ID in localStorage (no cookie): that is how the calendar knows you tomorrow. Nothing else.
 import { track } from '@/lib/analytics';
-import { ADVENT, PLAYER_ID, doorDate, formatTime, prizeDate } from '@/lib/advent/calendar';
+import { ADVENT, PLAYER_ID, doorDate, formatTime, prizeDate, weekOf } from '@/lib/advent/calendar';
 import { checkName, suggestName } from '@/lib/advent/names';
 
 const API = '/.netlify/functions/advent';
@@ -18,7 +18,7 @@ type Me = {
   name: string | null;
   joined: boolean;
   doors: Record<string, DoorResult>;
-  wins: { door: number; code: string | null }[];
+  wins: { week: number; code: string | null }[];
 };
 type Row = { id: string; name: string; ms: number; team: boolean; right?: number };
 type Board = {
@@ -29,7 +29,7 @@ type Board = {
   at?: number;
   day: { played: number; right: number; list: Row[] };
   total: { players: number; list: Row[] };
-  winners: { door: number; name: string | null }[];
+  winners: { week: number; name: string | null }[];
   champion: string | null;
 };
 type QuestionReply = {
@@ -261,12 +261,12 @@ export function initAdvent(root: HTMLElement) {
         p.className = 'mt-2';
         if (win.code) {
           p.innerHTML =
-            `<p>Je won de box van deurtje ${win.door}. Kies een box in de shop en vul bij het afrekenen deze code in:</p>` +
+            `<p>Je won de box van week ${win.week}. Kies een box in de shop en vul bij het afrekenen deze code in:</p>` +
             '<p><span class="advent-code"></span></p>';
           const code = p.querySelector('.advent-code');
           if (code) code.textContent = win.code;
         } else {
-          p.textContent = `Je won de box van deurtje ${win.door}. We mailen je binnen drie werkdagen je persoonlijke code.`;
+          p.textContent = `Je won de box van week ${win.week}. We mailen je binnen drie werkdagen je persoonlijke code.`;
         }
         return p;
       }),
@@ -376,7 +376,7 @@ export function initAdvent(root: HTMLElement) {
       list.replaceChildren(
         ...board.winners.map((w) => {
           const li = document.createElement('li');
-          li.textContent = `Deurtje ${w.door}: ${w.name ?? 'een speler'}`;
+          li.textContent = `Week ${w.week}: ${w.name ?? 'een speler'}`;
           return li;
         }),
       );
@@ -628,9 +628,11 @@ export function initAdvent(root: HTMLElement) {
     const g = lastGame;
     // A player normally has a name from the first answer on; the field shows only to change it, or as a fallback.
     const showName = editName || !me.name;
-    // The draw of this door is still to come: today is its prize day (the launch day for doors before it).
+    // This door still counts for the box of its week: today is its prize day (the launch day for doors before it).
     const drawAhead = prizeDate(g.door) === doorDate(me.today);
-    // Joining is for all prizes: the box of the day (when its draw is ahead) and the final prize.
+    // The weekly draw is always on a Friday: the 11th, 18th and 25th.
+    const drawDay = `vrijdag ${weekOf(g.door).last + 1} december`;
+    // Joining is for all prizes: the box of the week (when this door still counts) and the final prize.
     const canJoin = g.ok && !me.joined;
     panel.hidden = false;
 
@@ -653,9 +655,9 @@ export function initAdvent(root: HTMLElement) {
       let join = '';
       if (!g.ok) join = 'Morgen een nieuw deurtje, en een nieuwe kans.';
       else if (g.late) join = me.joined ? 'Je dingt mee naar de eindprijs.' : '';
-      else if (!drawAhead) join = 'De loting van dit deurtje is voorbij.';
+      else if (!drawAhead) join = 'Dit deurtje telt niet meer mee voor de box van de week.';
       else if (me.joined)
-        join = 'Je dingt mee naar de box van vandaag. Na middernacht loten we de winnaar: kom morgen kijken.';
+        join = `Je hebt een lot voor de box van deze week. Elke dag juist is een extra lot. Op ${drawDay} loten we de winnaar.`;
       setText('[data-join-text]', join);
     }
   }

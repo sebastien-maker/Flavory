@@ -1,18 +1,25 @@
 ---
 import { SITE } from '@/lib/site';
-import Countdown from '@/components/ui/Countdown.astro';
 
-// A light bar with bold text. Free shipping always comes first. During a campaign the promotion stands next
-// to it (below it on a phone), with the time left from md up, and links to its page.
+// A red bar of short lines that scrolls by in a loop (Sébastien, 4 Dec 2026, after buchan.store). Pure CSS:
+// global.css (.ticker) moves it, pauses it on hover and keeps it still for visitors who limit motion.
+// A checkout notice replaces it with a plain orange warning.
 const notice = SITE.checkoutNotice;
 const campaign = !notice && SITE.campaign === 'blackfriday' && SITE.blackFriday.offer;
-const { endDate, endsAt } = SITE.blackFriday;
 const path = Astro.url.pathname;
-// On a phone the home page and /black-friday/ leave the promotion to the pill and the zone under their header,
-// so the bar stays one line there.
-const promoClass = path === '/' || path === '/black-friday/' ? 'hidden md:inline-flex' : 'inline-flex';
 // The restock message only shows on the homepage and the shop pages.
 const restock = !notice && !campaign && (path === '/' || path.startsWith('/shop/')) && SITE.restock;
+const score = String(SITE.rating.value).replace('.', ',');
+
+// Every line must stay true: the customer count only when SITE.customers holds a real number.
+const items: { text: string; href?: string }[] = [
+  ...(campaign ? [{ text: campaign, href: '/cadeau/' }] : []),
+  ...(restock ? [{ text: restock, href: '/shop/' }] : []),
+  { text: 'Hét cadeau waarmee iedereen scoort', href: '/cadeau/' },
+  ...(SITE.customers ? [{ text: `Al ${SITE.customers} klanten blij gemaakt` }] : []),
+  { text: `${score}/5 uit ${SITE.rating.count} reviews op Google` },
+  { text: SITE.announcement },
+];
 ---
 
 {notice ? (
@@ -26,28 +33,22 @@ const restock = !notice && !campaign && (path === '/' || path.startsWith('/shop/
     </p>
   </div>
 ) : (
-  <div class="border-b border-line bg-cream text-ink">
-    <p class="container-site flex min-h-10 flex-wrap items-center justify-center gap-x-6 py-2 text-center text-sm leading-snug font-bold">
-      {restock ? (
-        <a href="/shop/" class="underline underline-offset-2">
-          {restock}
-        </a>
-      ) : (
-        <span>{SITE.announcement}</span>
-      )}
-      {campaign && (
-        <a
-          href="/black-friday/"
-          class:list={['flex-wrap items-center justify-center gap-x-2 font-normal underline underline-offset-2', promoClass]}
-        >
-          <span>{campaign}</span>
-          {endDate && endsAt && (
-            <span class="hidden md:inline">
-              <Countdown endsAt={endsAt} fallback={`tot en met ${endDate}`} />
-            </span>
-          )}
-        </a>
-      )}
-    </p>
+  <div class="ticker" aria-label="Flavory in het kort">
+    {/* Two identical rows side by side scroll left in a loop; the copy is hidden from screen readers. */}
+    {[false, true].map((copy) => (
+      <ul class="ticker-track" aria-hidden={copy ? 'true' : undefined}>
+        {items.map((item) => (
+          <li>
+            {item.href ? (
+              <a href={item.href} tabindex={copy ? -1 : undefined}>
+                {item.text}
+              </a>
+            ) : (
+              item.text
+            )}
+          </li>
+        ))}
+      </ul>
+    ))}
   </div>
 )}

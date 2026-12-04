@@ -989,3 +989,50 @@
     font-size: var(--text-lead);
   }
 }
+
+/* Scrolling bar at the top of every page (AnnouncementBar.astro): Flavory red, white text. Two identical rows
+   move left by one row width, so the loop has no seam. Fixed height, so it never shifts the page (CLS 0). */
+@layer components {
+  .ticker {
+    @apply flex h-10 overflow-hidden bg-brand text-sm font-bold whitespace-nowrap text-white;
+  }
+  .ticker-track {
+    @apply flex shrink-0 items-center;
+    animation: ticker 35s linear infinite;
+  }
+  .ticker:hover .ticker-track,
+  .ticker:focus-within .ticker-track {
+    animation-play-state: paused;
+  }
+  .ticker-track li {
+    @apply flex items-center;
+  }
+  .ticker-track li::after {
+    content: '✦';
+    @apply px-6 text-xs opacity-70;
+  }
+  .ticker a {
+    @apply underline-offset-2 hover:underline;
+  }
+  .ticker a:focus-visible {
+    outline-color: var(--color-white, #fff);
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  /* Visitors who limit motion get one still row that wraps, and no copy. */
+  @media (prefers-reduced-motion: reduce) {
+    .ticker {
+      @apply h-auto justify-center py-2 whitespace-normal;
+    }
+    .ticker-track {
+      @apply flex-wrap justify-center;
+      animation: none !important;
+    }
+    .ticker-track[aria-hidden] {
+      display: none;
+    }
+  }
+}

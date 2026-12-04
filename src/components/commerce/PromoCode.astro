@@ -1,0 +1,51 @@
+---
+// The discount code of the running promotion (SITE.blackFriday.code) with a copy button, for the product page
+// and the cart. The buyer types it at the Shopify checkout. The code itself is plain HTML; only the button
+// needs the few lines of script below. Renders nothing without a code.
+import { SITE } from '@/lib/site';
+
+interface Props {
+  class?: string;
+}
+
+const { offer, code, hurry, endDate } = SITE.blackFriday;
+const active = SITE.campaign === 'blackfriday' && offer && code;
+---
+
+{
+  active && (
+    <div class:list={['flex items-center gap-3 rounded-xl border-2 border-dashed border-brand bg-white px-4 py-3', Astro.props.class]}>
+      <p class="min-w-0 flex-1 text-sm">
+        <strong class="block">{offer}</strong>
+        <span class="text-muted">
+          Vul de code in bij het afrekenen.{!endDate && hurry && ` ${hurry}`}
+        </span>
+      </p>
+      <button
+        type="button"
+        class="shrink-0 rounded-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-extrabold tracking-wide hover:bg-blush"
+        data-copy-code={code}
+        aria-label={`Code ${code} kopiëren`}
+      >
+        <span data-copy-label>{code}</span> ⧉
+      </button>
+    </div>
+  )
+}
+
+<script>
+  // One listener for every copy button on the page (product page and cart).
+  document.addEventListener('click', (e) => {
+    const button = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-copy-code]');
+    const label = button?.querySelector<HTMLElement>('[data-copy-label]');
+    if (!button || !label) return;
+    const code = button.dataset.copyCode ?? '';
+    void navigator.clipboard
+      ?.writeText(code)
+      .then(() => {
+        label.textContent = 'Gekopieerd';
+        setTimeout(() => (label.textContent = code), 2000);
+      })
+      .catch(() => undefined);
+  });
+</script>

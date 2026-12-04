@@ -76,7 +76,7 @@ export const SITE = {
     offer: '10% korting met de code XMAS' as string,
     // Heading next to the discount in the promotion band and in the pill on the home page, for example
     // 'Black Friday-korting'. It names no figure: the badge stands next to it.
-    title: 'Vroegbestelkorting met de code XMAS' as string,
+    title: 'Nu tijdelijk: vroegbestelkorting met de code XMAS' as string,
     // A discount code the buyer types at checkout. Empty: the discount is in the prices themselves.
     // With a code the cart and the product page show it with a copy button. It must exist in Shopify.
     code: 'XMAS' as string,

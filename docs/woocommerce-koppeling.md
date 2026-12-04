@@ -74,11 +74,16 @@ Een promotie stel je in WooCommerce in: vul bij het product de *actieprijs* in, 
 - **Op de site.** Kaarten, productpagina's en het winkelmandje tonen de gewone prijs doorstreept naast de actieprijs.
 - **Voor Google.** De productgegevens (Offer) en de merchant feed (`sale_price`) gebruiken de actieprijs.
 - **Einddatum.** De Store API van WooCommerce geeft de einddatum van een promotie niet mee. Versie 1.3.0 van de plugin *Flavory cart bridge* voegt ze toe (`extensions.flavory.sale_end`). Zet dus de nieuwe versie van `integrations/wordpress/flavory-cart-bridge.php` in `wp-content/mu-plugins/`. Zonder die versie werken de kortingsprijzen wel, maar blijft `priceValidUntil` op een jaar na de build staan.
-- **Na het einde van de promotie** moet de site opnieuw bouwen, anders blijft de actieprijs in de productgegevens en de feed staan. De prijs op de pagina zelf wordt wel in de browser ververst. Start een deploy in Netlify zolang de webhook hieronder er niet is.
+- **Na het einde van de promotie** moet de site opnieuw bouwen, anders blijft de actieprijs in de productgegevens en de feed staan. De prijs op de pagina zelf wordt wel in de browser ververst. Start dan een deploy in Netlify (er is geen automatische build meer, zie hieronder).
 
 De campagnepagina `/black-friday/` en de aankondigingsbalk zet je aan met `SITE.campaign` in `src/lib/site.ts`.
+
+## Geen build bij productwijzigingen meer
+
+Van oktober tot december 2026 startte een webhook in WooCommerce (*Product bijgewerkt*) bij elke productwijziging een build via de Netlify build hook "WooCommerce voorraad en prijs". Ook elke bestelling, want die past de voorraad aan. In november was dat drie op de vier builds, telkens 15 punten.
+
+Sinds 1 december 2026 lopen prijs, voorraad en checkout via Shopify: de site ververst ze bij elke paginaload in de browser, en Shopify telt de voorraad zelf af. Op 4 december 2026 is die build hook in Netlify verwijderd (Sébastien). Zet hem niet opnieuw aan: de site bouwt bij een merge naar `main`, en een prijswijziging in Shopify verschijnt meteen op de pagina. Wijzig je een prijs in Shopify zonder merge, start dan zelf een deploy, zodat ook de productgegevens voor Google kloppen.
 
 ## Nog te doen
 
 - **Cross-domain meting in GA4** voor `flavory.wine` en `www.flavory.wine`, zodat een aankoop aan de juiste bron wordt toegekend.
-- **Webhook in WooCommerce** (Instellingen → Geavanceerd → Webhooks, *Product bijgewerkt*) naar een Netlify build hook, zodat de site opnieuw bouwt na een prijswijziging. De build hook-URL is geheim: zet hem enkel in WooCommerce, nooit in deze repository.

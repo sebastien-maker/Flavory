@@ -1,6 +1,7 @@
 ---
 import { SITE } from '@/lib/site';
 import Countdown from '@/components/ui/Countdown.astro';
+import PromoCode from '@/components/commerce/PromoCode.astro';
 
 // Running promotion (SITE.campaign): the offer and the time left stand at the top of the cart.
 const promo = !SITE.checkoutNotice && SITE.campaign === 'blackfriday' && SITE.blackFriday.offer;
@@ -34,7 +35,8 @@ const contact = SITE.email
       </button>
     </div>
 
-    {promo && (
+    {promo && SITE.blackFriday.code && <PromoCode class="mx-5 mt-3" place="cart" />}
+    {promo && !SITE.blackFriday.code && (
       <p class="border-b border-line bg-white px-5 py-2 text-sm font-bold">
         {promo}
         {!endDate && hurry && <span class="block font-normal">{hurry}</span>}
@@ -151,7 +153,7 @@ const contact = SITE.email
 
 <script>
   import { cart, MAX_QTY, type CartLine } from '@/lib/commerce/cart';
-  import { checkoutProvider, startCheckout } from '@/lib/commerce/checkout';
+  import { checkoutProvider, clearCartIfOrdered, rememberCheckout, startCheckout } from '@/lib/commerce/checkout';
   import { CHECKOUT_ORIGIN, fetchLiveStock } from '@/lib/commerce/stock';
   import { analyticsIds, convergeAddedToCart, convergeIds, convergeLinkCart, track } from '@/lib/analytics';
   import { shopifyAddToCart } from '@/lib/commerce/shopify-analytics';
@@ -529,6 +531,8 @@ const contact = SITE.email
       },
     });
     track('checkout_started', cartProperties(lines));
+    // Noted so the next visit can empty the cart once Shopify has the order (src/lib/commerce/checkout.ts).
+    rememberCheckout(url, lines);
     // Hand the anonymous PostHog IDs to WooCommerce, so the paid order joins the same journey.
     const target = new URL(url);
     const ids = analyticsIds();
@@ -542,11 +546,17 @@ const contact = SITE.email
     window.location.href = target.toString();
   });
 
+  // Back on the site after a paid Shopify checkout: the bought boxes leave the cart.
+  const checkOrdered = () =>
+    void clearCartIfOrdered().then((cleared) => cleared && track('cart_cleared_after_order', {}));
+  if (cart.count() > 0) checkOrdered();
+
   // Back from the checkout with the page restored from the cache: hide the waiting screen again.
   window.addEventListener('pageshow', (e) => {
     if (!e.persisted) return;
     wait.hidden = true;
     checkoutButton.disabled = false;
+    if (cart.count() > 0) checkOrdered();
   });
 
   cart.subscribe(render);

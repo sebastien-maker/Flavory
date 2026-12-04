@@ -989,3 +989,48 @@
     font-size: var(--text-lead);
   }
 }
+
+/* Scrolling bar at the top of every page (AnnouncementBar.astro): Flavory red, white text. Two identical rows
+   move left by one row width, so the loop has no seam. Fixed height, so it never shifts the page (CLS 0).
+   Calm and tight (Sébastien, 4 Dec 2026, after buchan.store): small capitals with air, no separator signs,
+   only space between the lines, and a slow pace. */
+@layer components {
+  .ticker {
+    @apply flex h-9 overflow-hidden bg-brand text-[0.6875rem] font-semibold tracking-[0.14em] whitespace-nowrap text-white uppercase;
+  }
+  .ticker-track {
+    @apply flex shrink-0 items-center;
+    animation: ticker 60s linear infinite;
+  }
+  .ticker:hover .ticker-track,
+  .ticker:focus-within .ticker-track {
+    animation-play-state: paused;
+  }
+  .ticker-track li {
+    @apply px-10 md:px-14;
+  }
+  .ticker a {
+    @apply underline-offset-2 hover:underline;
+  }
+  .ticker a:focus-visible {
+    outline-color: var(--color-white, #fff);
+  }
+  @keyframes ticker {
+    to {
+      transform: translateX(-100%);
+    }
+  }
+  /* Visitors who limit motion get one still row that wraps, and no copy. */
+  @media (prefers-reduced-motion: reduce) {
+    .ticker {
+      @apply h-auto justify-center py-2 whitespace-normal;
+    }
+    .ticker-track {
+      @apply flex-wrap justify-center;
+      animation: none !important;
+    }
+    .ticker-track[aria-hidden] {
+      display: none;
+    }
+  }
+}

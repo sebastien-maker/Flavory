@@ -92,6 +92,16 @@ export const cart = {
     write(lines);
   },
   clear: () => write([]),
+  /** Takes bought boxes out of the cart. Boxes added after the checkout stay. */
+  removeBought(bought: { wooId: number; quantity: number }[]) {
+    const lines = read()
+      .map((l) => {
+        const sold = bought.find((b) => b.wooId === l.wooId)?.quantity ?? 0;
+        return { ...l, quantity: Math.max(0, l.quantity - sold) };
+      })
+      .filter((l) => l.quantity > 0);
+    write(lines);
+  },
   subscribe(fn: (lines: CartLine[]) => void) {
     const handler = () => fn(read());
     window.addEventListener(EVENT, handler);

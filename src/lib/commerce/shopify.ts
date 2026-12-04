@@ -83,8 +83,12 @@ export async function fetchShopifyStock(ids: number[], signal?: AbortSignal): Pr
 }
 
 const CART_MUTATION = `mutation Cart($input: CartInput!) {
-  cartCreate(input: $input) { cart { checkoutUrl } userErrors { message } }
+  cartCreate(input: $input) { cart { id checkoutUrl } userErrors { message } }
 }`;
+
+// Cart ID per checkout link made on this page, so the link the visitor follows can be checked on a later visit.
+const cartIds = new Map<string, string>();
+export const shopifyCartIdFor = (checkoutUrl: string) => cartIds.get(checkoutUrl);
 
 // A Shopify cart with these lines; returns its checkout page, or null when Shopify refuses it.
 export async function createShopifyCheckout(lines: CartLine[]): Promise<string | null> {
@@ -94,9 +98,27 @@ export async function createShopifyCheckout(lines: CartLine[]): Promise<string |
     buyerIdentity: { countryCode: 'BE' },
   };
   const data = await storefront<{
-    cartCreate: { cart: { checkoutUrl: string } | null; userErrors: { message: string }[] };
+    cartCreate: { cart: { id: string; checkoutUrl: string } | null; userErrors: { message: string }[] };
   }>(CART_MUTATION, { input });
-  const url = data.cartCreate.cart?.checkoutUrl;
-  if (!url) console.warn('[shopify] cart refused:', data.cartCreate.userErrors.map((e) => e.message).join('; '));
-  return url ?? null;
+  const created = data.cartCreate.cart;
+  if (!created) {
+    console.warn('[shopify] cart refused:', data.cartCreate.userErrors.map((e) => e.message).join('; '));
+    return null;
+  }
+  cartIds.set(created.checkoutUrl, created.id);
+  return created.checkoutUrl;
+}
+
+const CART_QUERY = `query CartExists($id: ID!) { cart(id: $id) { id } }`;
+
+// Shopify deletes a cart once its checkout is paid, so a cart that no longer exists was usually bought.
+// Returns null when Shopify cannot be asked (offline, blocked), so the caller changes nothing.
+export async function shopifyCartExists(id: string): Promise<boolean | null> {
+  if (!shopifyReady) return null;
+  try {
+    const data = await storefront<{ cart: { id: string } | null }>(CART_QUERY, { id });
+    return data.cart !== null;
+  } catch {
+    return null;
+  }
 }

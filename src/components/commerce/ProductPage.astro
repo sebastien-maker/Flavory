@@ -27,6 +27,7 @@ import { FORMULAS, PREMIUM_MARK, SITE, absoluteUrl, formatPrice, pricePerPerson 
 import { COLOUR_STYLES, colourOf } from '@/lib/colour-choice';
 import { breadcrumbs, faqPage, product as productSchema, webPage } from '@/components/seo/schema';
 import LazyVideo from '@/components/ui/LazyVideo.astro';
+import PromoCode from '@/components/commerce/PromoCode.astro';
 import redPoster from '@/assets/images/site/flavory-avond-rood-poster.jpg';
 import whitePoster from '@/assets/images/site/flavory-avond-wit-poster.jpg';
 import redPour from '@/assets/images/site/inschenken.jpg';
@@ -608,6 +609,7 @@ const schemaImages = await Promise.all(
         >
           {initial ? `In winkelmandje · ${formatPrice(initial.price)}` : soldOutLabel}
         </button>
+        {available && <PromoCode class="mt-3" place="product" />}
         <p class="mt-3 text-center text-sm text-muted">
           Levering {SITE.shipping.minDays} à {SITE.shipping.maxDays} werkdagen. Verzending {formatPrice(SITE.shipping.rate)},
           gratis vanaf {SITE.shipping.freeFromBoxes} boxen.

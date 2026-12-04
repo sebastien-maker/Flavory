@@ -1,7 +1,7 @@
 // Checkout provider, set with PUBLIC_CHECKOUT_PROVIDER (netlify.toml).
 // Without a provider the cart shows a "coming soon" notice instead of sending the visitor on.
-import type { CartLine } from './cart';
-import { createShopifyCheckout } from './shopify';
+import { cart, type CartLine } from './cart';
+import { createShopifyCheckout, shopifyCartExists, shopifyCartIdFor } from './shopify';
 import { WOO_URL } from './woo';
 
 export type CheckoutProvider = 'none' | 'woocommerce' | 'shopify';
@@ -28,4 +28,58 @@ export function createCheckoutUrl(lines: CartLine[]): string | null {
 export async function startCheckout(lines: CartLine[]): Promise<string | null> {
   if (checkoutProvider === 'shopify') return createShopifyCheckout(lines).catch(() => null);
   return createCheckoutUrl(lines);
+}
+
+// The Shopify checkout ends on Shopify's own thank-you page, so this site never learns that the cart was paid.
+// Without this, a buyer who comes back still sees the bought box in the cart and checks out again
+// (seen in PostHog and in Shopify's abandoned checkouts, 1-4 Dec 2026). The cart the visitor leaves with is
+// noted here; on a later page view, a cart that Shopify has deleted means it was paid, and its boxes go.
+const PENDING_KEY = 'flavory-checkout-v1';
+// Shopify also deletes carts that sit unused for about 10 days. A buyer who returns after that still gets an
+// empty cart, which beats a paid box waiting to be bought twice; after a month the note is simply dropped.
+const PENDING_MAX_AGE = 30 * 24 * 60 * 60 * 1000;
+
+interface PendingCheckout {
+  cartId: string;
+  at: number;
+  lines: { wooId: number; quantity: number }[];
+}
+
+export function rememberCheckout(url: string, lines: CartLine[]) {
+  if (checkoutProvider !== 'shopify') return;
+  const cartId = shopifyCartIdFor(url);
+  if (!cartId) return;
+  const pending: PendingCheckout = {
+    cartId,
+    at: Date.now(),
+    lines: lines.flatMap((l) => (l.wooId ? [{ wooId: l.wooId, quantity: l.quantity }] : [])),
+  };
+  try {
+    localStorage.setItem(PENDING_KEY, JSON.stringify(pending));
+  } catch {
+    // Storage blocked: the cart simply stays as it is.
+  }
+}
+
+/** Removes the boxes of a paid Shopify checkout from the cart. Resolves true when it did. */
+export async function clearCartIfOrdered(): Promise<boolean> {
+  if (checkoutProvider !== 'shopify') return false;
+  let pending: PendingCheckout | null = null;
+  try {
+    pending = JSON.parse(localStorage.getItem(PENDING_KEY) ?? 'null') as PendingCheckout | null;
+  } catch {
+    return false;
+  }
+  if (!pending?.cartId) return false;
+  const forget = () => localStorage.removeItem(PENDING_KEY);
+  if (Date.now() - pending.at > PENDING_MAX_AGE) {
+    forget();
+    return false;
+  }
+  const exists = await shopifyCartExists(pending.cartId);
+  // Still open (not paid yet, Shopify may send a reminder) or unknown (offline): ask again on the next page.
+  if (exists !== false) return false;
+  forget();
+  cart.removeBought(pending.lines);
+  return true;
 }

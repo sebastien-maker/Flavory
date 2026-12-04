@@ -67,20 +67,25 @@ export const SITE = {
   // Fill in together with campaign = 'blackfriday'. When the discount changes (a new step of the promotion),
   // change these values together with the sale prices in WooCommerce.
   // Week after Black Friday (Bart, 28 Nov 2026): 10% from Monday 30 November to Sunday 6 December.
+  // Then a week of 10% with the code XMAS (Sébastien, 4 Dec 2026): buyers type the code themselves at checkout.
+  // The full prices stand in Shopify (no compare-at price) and the code is a Shopify discount code.
   blackFriday: {
     // The promotion in one sentence, for example 'Black Friday: 20% korting op het wijnspel'.
     // This is the only place where the discount is named in words.
-    offer: 'Na Black Friday nog 10% korting op het wijnspel' as string,
+    offer: '10% korting met de code XMAS' as string,
     // Heading next to the discount in the promotion band and in the pill on the home page, for example
     // 'Black Friday-korting'. It names no figure: the badge stands next to it.
-    title: 'Korting na Black Friday' as string,
+    title: 'Kerstkorting met de code XMAS' as string,
+    // A discount code the buyer types at checkout. Empty: the discount is in the prices themselves.
+    // With a code the cart and the product page show it with a copy button. It must exist in Shopify.
+    code: 'XMAS' as string,
     // Last day of this discount in words, for example 'maandag 30 november'. Empty: no date anywhere, and
     // `hurry` stands where the date would be (Sébastien, 25 Nov 2026: no dates on the site or in the ads).
     endDate: '' as string,
     // The same moment for the countdown: the end of that day, Brussels time. Empty: no countdown.
     endsAt: '' as string,
     // Without an end date: one urgent sentence that names no date. It must stay true, so no stock claims.
-    hurry: 'Alleen deze week nog.' as string,
+    hurry: 'Alleen deze week.' as string,
     // Short label on the box cards, for example '-20%'. Empty: no label.
     badge: '-10%' as string,
     // What happens after endDate, in one sentence. Empty: nothing is said about it.

@@ -1,8 +1,9 @@
 ---
 import { SITE } from '@/lib/site';
 
-// A red bar of short lines that scrolls by in a loop (Sébastien, 4 Dec 2026, after buchan.store). Pure CSS:
-// global.css (.ticker) moves it, pauses it on hover and keeps it still for visitors who limit motion.
+// A red bar of short lines that scrolls by in a loop (Sébastien, 4 Dec 2026, after buchan.store): small
+// capitals, no signs between the lines. Pure CSS: global.css (.ticker) moves it, pauses it on hover and
+// keeps it still for visitors who limit motion.
 // A checkout notice replaces it with a plain orange warning.
 const notice = SITE.checkoutNotice;
 const campaign = !notice && SITE.campaign === 'blackfriday' && SITE.blackFriday.offer;
@@ -15,7 +16,7 @@ const score = String(SITE.rating.value).replace('.', ',');
 const items: { text: string; href?: string }[] = [
   ...(campaign ? [{ text: campaign, href: '/cadeau/' }] : []),
   ...(restock ? [{ text: restock, href: '/shop/' }] : []),
-  { text: 'Hét cadeau waarmee iedereen scoort', href: '/cadeau/' },
+  { text: 'Het cadeau waarmee iedereen scoort', href: '/cadeau/' },
   ...(SITE.customers ? [{ text: `Al ${SITE.customers} klanten blij gemaakt` }] : []),
   { text: `${score}/5 uit ${SITE.rating.count} reviews op Google` },
   { text: SITE.announcement },

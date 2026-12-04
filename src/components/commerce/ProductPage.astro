@@ -609,7 +609,7 @@ const schemaImages = await Promise.all(
         >
           {initial ? `In winkelmandje · ${formatPrice(initial.price)}` : soldOutLabel}
         </button>
-        {available && <PromoCode class="mt-3" />}
+        {available && <PromoCode class="mt-3" place="product" />}
         <p class="mt-3 text-center text-sm text-muted">
           Levering {SITE.shipping.minDays} à {SITE.shipping.maxDays} werkdagen. Verzending {formatPrice(SITE.shipping.rate)},
           gratis vanaf {SITE.shipping.freeFromBoxes} boxen.

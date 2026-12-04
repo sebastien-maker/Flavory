@@ -86,7 +86,7 @@ export const SITE = {
     // The same moment for the countdown: the end of that day, Brussels time. Empty: no countdown.
     endsAt: '' as string,
     // Without an end date: one urgent sentence that names no date. It must stay true, so no stock claims.
-    hurry: 'Tijdelijk, voor wie vroeg bestelt.' as string,
+    hurry: 'Tijdelijk: bestel nu, dan ligt hij zeker op tijd onder de boom.' as string,
     // Short label on the box cards, for example '-20%'. Empty: no label.
     badge: '-10%' as string,
     // What happens after endDate, in one sentence. Empty: nothing is said about it.

@@ -22,6 +22,7 @@ Op `/advent/` opent elke dag van 4 tot en met 24 december 2026 één deurtje met
 3. Het antwoord wordt één keer bewaard (`answers/<deurtje>/<speler>`). De tijd is het moment waarop het antwoord aankomt min het moment waarop de vraag vertrok. De klok op het scherm toont tienden van een seconde, maar telt niet.
 4. Bij het eerste antwoord krijgt de speler de voorgestelde grappige naam en staat hij meteen op de ranglijst. Hij kan die naam daarna veranderen.
 5. Wie juist antwoordt, kan zijn e-mailadres achterlaten om kans te maken op de prijzen. Dat is nooit nodig om te spelen.
+6. Na het antwoord: de tijd delen als story, een vriend uitdagen via WhatsApp (met de eigen tijd erin), en een herinnering om 8u in de agenda zetten. Voor iPhone en Mac is dat `public/advent/herinnering.ics` (de headers staan in `netlify.toml`), voor de rest een link naar Google Agenda. Elke link naar de kalender draagt een label (`utm_source`), zodat de cijfers tonen langs welke weg spelers binnenkomen.
 
 Een speler is een willekeurige code van 26 tekens op zijn toestel (localStorage, sleutel `flavory-advent`). Geen cookie, geen IP-adres, geen account.
 

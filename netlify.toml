@@ -56,6 +56,14 @@
     # Mail clients (Apple Mail, iOS) load the brand font from other origins for the Klaviyo mails.
     Access-Control-Allow-Origin = "*"
 
+# The daily reminder of the advent calendar (/advent/): a phone opens it as an agenda item, search engines skip it.
+[[headers]]
+  for = "/advent/herinnering.ics"
+  [headers.values]
+    Content-Type = "text/calendar; charset=utf-8"
+    Content-Disposition = "inline; filename=flavory-adventskalender.ics"
+    X-Robots-Tag = "noindex"
+
 # Images for the Klaviyo mails: stable URLs, cached for a week (a mail can be resent with a new image).
 [[headers]]
   for = "/images/mail/*"

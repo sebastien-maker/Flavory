@@ -576,7 +576,40 @@ export function initAdvent(root: HTMLElement) {
     const storyButton = $('[data-story]');
     if (storyButton) storyButton.hidden = !r.ok;
     setText('[data-story-status]', '');
+    renderInvite(r);
     void loadBoard();
+  }
+
+  // ---- Bringing friends, and a daily reminder ---------------------------------------------------------------
+
+  /** The calendar's address with a label, so the analytics show which way a player came in. */
+  const tagged = (source: string, medium: string) =>
+    `https://flavory.wine/advent/?utm_source=${source}&utm_medium=${medium}&utm_campaign=advent`;
+
+  /** The WhatsApp challenge with the player's own result, and the reminder from tomorrow on, gone after the last door. */
+  function renderInvite(r: DoneReply) {
+    const challenge = $<HTMLAnchorElement>('[data-challenge]');
+    if (challenge) {
+      const text = r.ok
+        ? `Ik had deurtje ${r.door} van de Flavory-adventskalender juist in ${formatTime(r.ms)}. Kan jij sneller? ${tagged('whatsapp', 'share')}`
+        : `Elke dag een wijnvraag in de Flavory-adventskalender. Weet jij het wel? ${tagged('whatsapp', 'share')}`;
+      challenge.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+    }
+    const next = (me?.today ?? 0) + 1;
+    const remind = $('[data-remind]');
+    if (remind) remind.hidden = next > ADVENT.lastDoor;
+    const google = $<HTMLAnchorElement>('[data-remind-kind="google"]');
+    if (google && next <= ADVENT.lastDoor) {
+      const day = doorDate(Math.max(next, ADVENT.firstDoor)).replace(/-/g, '');
+      const url = new URL('https://calendar.google.com/calendar/render');
+      url.searchParams.set('action', 'TEMPLATE');
+      url.searchParams.set('text', 'Flavory-adventskalender: een nieuw deurtje');
+      url.searchParams.set('details', `Elke dag een wijnvraag. Hoe snel ben jij? ${tagged('agenda', 'herinnering')}`);
+      url.searchParams.set('dates', `${day}T080000/${day}T080500`);
+      url.searchParams.set('ctz', 'Europe/Brussels');
+      url.searchParams.set('recur', 'RRULE:FREQ=DAILY;UNTIL=20261224T230000Z');
+      google.href = url.href;
+    }
   }
 
   function hideAfter() {
@@ -820,6 +853,10 @@ export function initAdvent(root: HTMLElement) {
     });
     $<HTMLFormElement>('[data-list-form]')?.addEventListener('submit', (e) => void submitList(e as SubmitEvent));
     $('[data-story]')?.addEventListener('click', () => void shareStory());
+    $('[data-challenge]')?.addEventListener('click', () => track('advent_challenge', { door: lastGame?.door ?? 0 }));
+    for (const link of root.querySelectorAll<HTMLAnchorElement>('[data-remind-kind]')) {
+      link.addEventListener('click', () => track('advent_reminder', { kind: link.dataset.remindKind ?? '' }));
+    }
     $('[data-edit-name]')?.addEventListener('click', () => {
       editName = true;
       renderPanel();

@@ -285,6 +285,32 @@ const crumbs = [
           Deel je tijd in je story
         </button>
         <p class="mt-2 text-center text-sm" data-story-status aria-live="polite"></p>
+        <a
+          class="btn-outline mt-3 w-full"
+          data-challenge
+          href="https://wa.me/?text=Speel%20mee%20met%20de%20Flavory-adventskalender%3A%20https%3A%2F%2Fflavory.wine%2Fadvent%2F"
+          target="_blank"
+          rel="noopener"
+        >
+          Daag een vriend uit via WhatsApp
+        </a>
+        <div class="advent-remind" data-remind>
+          <p class="advent-remind-title">Herinner me elke dag om 8u</p>
+          <div class="advent-remind-links">
+            <a class="btn-outline" href="/advent/herinnering.ics" data-remind-kind="apple">
+              iPhone of Mac
+            </a>
+            <a
+              class="btn-outline"
+              href="https://calendar.google.com/"
+              target="_blank"
+              rel="noopener"
+              data-remind-kind="google"
+            >
+              Google Agenda
+            </a>
+          </div>
+        </div>
         <a href="/shop/" class="advent-shop">
           Speel het echte spel thuis: bekijk de boxen
         </a>
@@ -1029,6 +1055,19 @@ const crumbs = [
     text-align: center;
     font-size: 1.125rem;
     font-weight: 700;
+  }
+  .advent-remind {
+    margin-top: 1rem;
+    text-align: center;
+  }
+  .advent-remind-title {
+    margin-bottom: 0.5rem;
+    font-weight: 700;
+  }
+  .advent-remind-links {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.5rem;
   }
   .advent-shop {
     display: block;

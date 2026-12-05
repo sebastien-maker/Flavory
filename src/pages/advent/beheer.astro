@@ -8,7 +8,7 @@ import { webPage } from '@/components/seo/schema';
 const path = '/advent/beheer/';
 const title = 'Beheer van de adventskalender';
 const description =
-  'Het beheer van de Flavory-adventskalender: spelers, dagwinnaars, de codes voor de prijzen en namen verbergen. Alleen voor Flavory, met een sleutel.';
+  'Het beheer van de Flavory-adventskalender: spelers, weekwinnaars, de codes voor de prijzen en namen verbergen. Alleen voor Flavory, met een sleutel.';
 ---
 
 <BaseLayout
@@ -36,6 +36,29 @@ const description =
     </form>
     <p class="mt-2 text-sm font-bold text-brand" data-msg aria-live="polite"></p>
 
+    <h2 class="h3 mt-10">Weekprijzen</h2>
+    <p class="mt-2 text-sm">
+      Eén box per week. Elk deurtje dat iemand op zijn eigen dag juist beantwoordt, met een e-mailadres, is een lot. De
+      trekking gebeurt vanzelf, de vrijdag na de week.
+    </p>
+    <div class="admin-scroll mt-3">
+      <table class="admin-table">
+        <thead>
+          <tr>
+            <th>Week</th>
+            <th>Deurtjes</th>
+            <th>Trekking</th>
+            <th>Spelers</th>
+            <th>Loten</th>
+            <th>Winnaar</th>
+            <th>E-mail</th>
+            <th>Code</th>
+          </tr>
+        </thead>
+        <tbody data-weeks></tbody>
+      </table>
+    </div>
+
     <h2 class="h3 mt-10">Per deurtje</h2>
     <div class="admin-scroll mt-3">
       <table class="admin-table">
@@ -45,10 +68,6 @@ const description =
             <th>Prijsdag</th>
             <th>Gespeeld</th>
             <th>Juist</th>
-            <th>Kansen</th>
-            <th>Winnaar</th>
-            <th>E-mail</th>
-            <th>Code</th>
           </tr>
         </thead>
         <tbody data-doors></tbody>
@@ -73,12 +92,12 @@ const description =
 
     <h2 class="h3 mt-10">Codes voor de prijzen</h2>
     <p class="mt-2 text-sm">
-      Eén code per regel, in de volgorde van de deurtjes: de eerste regel is deurtje 4, de laatste deurtje 24. Maak de
-      codes eerst aan in de shop: 100% korting op één box, één keer te gebruiken, gratis verzending.
+      Drie codes, één per regel: week 1, week 2, week 3. Maak de codes eerst aan in de shop: 100% korting op één box,
+      één keer te gebruiken, gratis verzending.
     </p>
     <textarea
-      class="admin-input mt-2 h-60 font-mono"
-      aria-label="Codes voor de prijzen, één per regel, van deurtje 4 tot deurtje 24"
+      class="admin-input mt-2 h-28 font-mono"
+      aria-label="Codes voor de weekprijzen, één per regel, van week 1 tot week 3"
       data-codes
     ></textarea>
     <button type="button" class="btn-outline mt-2" data-save-codes>
@@ -160,13 +179,15 @@ const description =
   type Overview = {
     env: string;
     today: number;
-    doors: {
-      door: number;
-      prizeDate: string;
-      played: number;
-      right: number;
+    doors: { door: number; prizeDate: string; played: number; right: number }[];
+    weeks: {
+      week: number;
+      first: number;
+      last: number;
+      drawDate: string;
       drawn: boolean;
-      candidates: number | null;
+      candidates: number;
+      tickets: number | null;
       winner: { id: string; name: string | null; email: string | null } | null;
       code: string | null;
     }[];
@@ -234,18 +255,31 @@ const description =
         env.textContent =
           data.env === 'production' ? `Echte gegevens. ${day}` : `Testgegevens (e-mailadressen gemaskeerd). ${day}`;
       }
+      const dayMonth = (date: string) => date.slice(5).split('-').reverse().join('/');
+      $('[data-weeks]')?.replaceChildren(
+        ...data.weeks.map((w) => {
+          const tr = document.createElement('tr');
+          tr.append(
+            cell(String(w.week)),
+            cell(`${w.first} tot ${w.last}`),
+            cell(`${dayMonth(w.drawDate)}${w.drawn ? '' : ' (nog niet)'}`),
+            cell(String(w.candidates)),
+            cell(w.tickets === null ? '' : String(w.tickets)),
+            cell(w.winner?.name ?? (w.drawn ? 'niemand' : '')),
+            cell(w.winner?.email ?? ''),
+            cell(w.code ?? ''),
+          );
+          return tr;
+        }),
+      );
       $('[data-doors]')?.replaceChildren(
         ...data.doors.map((d) => {
           const tr = document.createElement('tr');
           tr.append(
             cell(String(d.door)),
-            cell(d.prizeDate.slice(5).split('-').reverse().join('/')),
+            cell(dayMonth(d.prizeDate)),
             cell(String(d.played)),
             cell(String(d.right)),
-            cell(d.drawn ? String(d.candidates ?? 0) : 'nog niet getrokken'),
-            cell(d.winner?.name ?? (d.drawn ? 'niemand' : '')),
-            cell(d.winner?.email ?? ''),
-            cell(d.code ?? ''),
           );
           return tr;
         }),

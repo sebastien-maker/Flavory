@@ -8,8 +8,8 @@ export const ADVENT = {
   year: 2026,
   month: 12,
   /**
-   * The first day the calendar is live on flavory.wine. Doors before it can be played from that day on, and their
-   * daily prize is drawn among the right answers given on the launch day (src/lib/advent/reglement.md, article 5).
+   * The first day the calendar is live on flavory.wine. Doors before it can be played from that day on, and a right
+   * answer to them on the launch day counts for the weekly prize (src/lib/advent/reglement.md, article 5).
    */
   launch: '2026-12-05',
   /** After this moment nothing can be played any more; the final ranking stands. */
@@ -37,8 +37,25 @@ export function brusselsDate(at: Date | number = new Date()): string {
 export const doorDate = (door: number) =>
   `${ADVENT.year}-${String(ADVENT.month).padStart(2, '0')}-${String(door).padStart(2, '0')}`;
 
-/** The day whose right answers count for the daily prize of a door: its own day, or the launch day if that is later. */
+/** The day whose right answers count for the weekly prize: the door's own day, or the launch day if that is later. */
 export const prizeDate = (door: number) => (doorDate(door) < ADVENT.launch ? ADVENT.launch : doorDate(door));
+
+/**
+ * The weekly prizes: one box per week (src/lib/advent/reglement.md, article 5). Every door answered right on its
+ * prize day is one lot for the box of its week. The draw is the day after the week's last door.
+ */
+export const WEEKS = [
+  { week: 1, first: 4, last: 10 },
+  { week: 2, first: 11, last: 17 },
+  { week: 3, first: 18, last: 24 },
+] as const;
+export type Week = (typeof WEEKS)[number];
+
+/** The week a door belongs to. */
+export const weekOf = (door: number): Week => WEEKS.find((w) => door >= w.first && door <= w.last) ?? WEEKS[0];
+
+/** The day a week's box is drawn, as "2026-12-11": the day after its last door. */
+export const drawDate = (week: Week) => doorDate(week.last + 1);
 
 /**
  * The door of a calendar day: a number from 4 to 24, 0 before the calendar starts, 25 after it ends.

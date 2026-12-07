@@ -160,5 +160,14 @@
 /blog/feed/                                                                                                    /blog/  301
 /sitemap_index.xml                                                                                             /sitemap-index.xml  301
 /wp-sitemap.xml                                                                                                /sitemap-index.xml  301
+/sitemap.xml                                                                                                   /sitemap-index.xml  301
+/author-sitemap.xml                                                                                            /sitemap-index.xml  301
+/post-sitemap.xml                                                                                              /sitemap-index.xml  301
+/page-sitemap.xml                                                                                              /sitemap-index.xml  301
+/product-sitemap.xml                                                                                           /sitemap-index.xml  301
+/category-sitemap.xml                                                                                          /sitemap-index.xml  301
+/apple-touch-icon-precomposed.png                                                                              /apple-touch-icon.png  301
+/wp-content/uploads/2021/11/cropped-Flavory-Favicon-180x180.png                                                /apple-touch-icon.png  301
+/wp-content/uploads/2021/11/Flavory-Logo_email.png                                                             /logo.png  301
 /wp-login.php                                                                                                  https://www.flavory.wine/wp-login.php  301
 /wp-admin/*                                                                                                    https://www.flavory.wine/wp-admin/:splat  301

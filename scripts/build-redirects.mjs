@@ -216,6 +216,15 @@ const RULES = [
   // The old sitemap addresses (Yoast and WordPress core); www sends them here since Yoast is off.
   ['/sitemap_index.xml', '/sitemap-index.xml'],
   ['/wp-sitemap.xml', '/sitemap-index.xml'],
+  // The default address crawlers and tools try first, and the Yoast sub-sitemaps (404s in Netlify, Dec 2026).
+  ...['sitemap', 'author-sitemap', 'post-sitemap', 'page-sitemap', 'product-sitemap', 'category-sitemap'].map((n) => [
+    `/${n}.xml`,
+    '/sitemap-index.xml',
+  ]),
+  // Images that old WordPress mails and iOS still ask for (404s in Netlify, Dec 2026).
+  ['/apple-touch-icon-precomposed.png', '/apple-touch-icon.png'],
+  ['/wp-content/uploads/2021/11/cropped-Flavory-Favicon-180x180.png', '/apple-touch-icon.png'],
+  ['/wp-content/uploads/2021/11/Flavory-Logo_email.png', '/logo.png'],
   ['/wp-login.php', `${CHECKOUT}/wp-login.php`],
   ['/wp-admin/*', `${CHECKOUT}/wp-admin/:splat`],
 ];

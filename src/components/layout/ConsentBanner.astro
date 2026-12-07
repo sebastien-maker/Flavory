@@ -24,6 +24,9 @@
 //   HTML budget) and listens to the `flavory:consent` event that `apply` dispatches. Clarity masks every
 //   input in all masking modes; forms with personal data carry data-clarity-mask as well.
 // - GTM, PostHog, Converge and Clarity load when the page is idle, so they never compete with LCP.
+// - Trackers load on flavory.wine only. Deploy previews, Netlify permalinks and localhost counted as real
+//   sessions in Converge and PostHog (about 50 in the first week of December). To test tracking on a preview,
+//   add ?tracking=on to the address (per page: kept short for the HTML budget).
 // - When localStorage is blocked, the choice applies to the current page view only.
 // - On a phone the banner stays low (about a quarter of the screen), so the page and the buy button stay usable.
 //   The title is for screen readers only, the categories open on "kies zelf", and refusing is one tap,
@@ -94,6 +97,8 @@ import { SITE } from '@/lib/site';
 <script is:inline define:vars={{ gtmId: SITE.gtmId, posthogKey: SITE.posthogKey, convergePixelId: SITE.convergePixelId }}>
   (() => {
     const KEY = 'flavory-consent-v1';
+    const live = /flavory\.wine$/.test(location.hostname) || /tracking=on/.test(location);
+    const idle = (f) => (window.requestIdleCallback || setTimeout)(f);
     window.dataLayer = window.dataLayer || [];
     function gtag() {
       // eslint-disable-next-line prefer-rest-params
@@ -109,7 +114,7 @@ import { SITE } from '@/lib/site';
 
     let loaded = false;
     const loadGtm = () => {
-      if (loaded || !gtmId) return;
+      if (loaded || !gtmId || !live) return;
       loaded = true;
       window.dataLayer.push({ 'gtm.start': Date.now(), event: 'gtm.js' });
       const s = document.createElement('script');
@@ -120,7 +125,7 @@ import { SITE } from '@/lib/site';
 
     let posthogLoaded = false;
     const loadPosthog = () => {
-      if (posthogLoaded || !posthogKey) return;
+      if (posthogLoaded || !posthogKey || !live) return;
       posthogLoaded = true;
       const s = document.createElement('script');
       s.async = true;
@@ -158,7 +163,7 @@ import { SITE } from '@/lib/site';
       });
     };
     const loadConverge = (c) => {
-      if (convergeLoaded || !convergePixelId) return;
+      if (convergeLoaded || !convergePixelId || !live) return;
       convergeLoaded = true;
       if (!window.cvg) {
         const cvg = (...args) => {
@@ -180,7 +185,7 @@ import { SITE } from '@/lib/site';
     const apply = (c) => {
       window.flavoryConsent = { analytics: !!c.analytics, marketing: !!c.marketing };
       if (c.analytics) {
-        ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(loadPosthog);
+        idle(loadPosthog);
       } else {
         window.flavoryAnalyticsQueue = [];
         if (window.posthog && window.posthog.__loaded) window.posthog.opt_out_capturing();
@@ -191,7 +196,7 @@ import { SITE } from '@/lib/site';
         ad_user_data: c.marketing ? 'granted' : 'denied',
         ad_personalization: c.marketing ? 'granted' : 'denied',
       });
-      if (c.analytics || c.marketing) ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(loadGtm);
+      if (c.analytics || c.marketing) idle(loadGtm);
       if (convergeLoaded) convergeConsent(c);
       document.dispatchEvent(new CustomEvent('flavory:consent', { detail: window.flavoryConsent }));
     };
@@ -203,7 +208,7 @@ import { SITE } from '@/lib/site';
       stored = null;
     }
     if (stored) apply(stored);
-    ('requestIdleCallback' in window ? requestIdleCallback : setTimeout)(() => loadConverge(window.flavoryConsent || {}));
+    idle(() => loadConverge(window.flavoryConsent || {}));
 
     const save = (c) => {
       try {
@@ -277,7 +282,7 @@ import { SITE } from '@/lib/site';
     document.head.appendChild(s);
   };
   const update = (c: Window['flavoryConsent']) => {
-    if (!projectId) return;
+    if (!projectId || !(/flavory\.wine$/.test(location.hostname) || /tracking=on/.test(location.search))) return;
     if (c?.marketing) idle(load);
     else if (loaded) {
       // Withdrawn: Clarity drops its cookies and stops for this page view; the next page load skips it.

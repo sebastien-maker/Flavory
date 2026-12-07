@@ -363,15 +363,28 @@
     @apply space-y-3 pb-5;
   }
   /* Photo cards with the text on a deep pine fade at the bottom: the steps and the audiences on the home page. */
-  .photo-cards,
   .audience-cards {
     @apply mt-8 grid gap-4 md:grid-cols-3 md:gap-6;
+  }
+  /* The steps swipe sideways on a phone, like the gallery above them: visitors swiped on the stacked cards and
+     nothing moved (dead swipes in PostHog). The next card peeks in so the row reads as swipeable; it also saves
+     two card heights of scrolling. From a tablet on, three columns as before. */
+  .photo-cards {
+    @apply mt-8 -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 [scrollbar-width:none] sm:-mx-6 sm:scroll-px-6 sm:px-6 md:mx-0 md:grid md:grid-cols-3 md:gap-6 md:overflow-visible md:px-0;
+  }
+  .photo-cards::-webkit-scrollbar {
+    display: none;
+  }
+  .photo-card {
+    @apply w-[85%] shrink-0 snap-start md:w-auto;
   }
   .photo-card,
   .audience-card {
     @apply relative overflow-hidden rounded-[var(--radius-card)] bg-pine text-white;
   }
-  .photo-card-img,
+  .photo-card-img {
+    @apply aspect-[4/5] w-full object-cover;
+  }
   .audience-card-img {
     @apply aspect-[4/3] w-full object-cover md:aspect-[4/5];
   }
@@ -812,7 +825,7 @@
   }
   /* Product gallery: arrows on the photo, dots under it on mobile */
   .gallery-arrow {
-    @apply absolute top-1/2 flex size-9 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm hover:bg-white;
+    @apply absolute top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-ink shadow-sm hover:bg-white;
   }
   /* A game step on a gallery photo: white text on a dark fade at the bottom of the photo. Text, not pixels. */
   .gallery-step {

@@ -141,7 +141,10 @@ const audiences = [
         promo && (
           <a href="/black-friday/" class="hero-promo">
             {SITE.blackFriday.badge && <strong>{SITE.blackFriday.badge}</strong>}
-            <span>{SITE.blackFriday.title || SITE.blackFriday.hurry || SITE.blackFriday.offer}</span>
+            {SITE.blackFriday.titleShort && <span class="md:hidden">{SITE.blackFriday.titleShort}</span>}
+            <span class:list={[SITE.blackFriday.titleShort && 'max-md:hidden']}>
+              {SITE.blackFriday.title || SITE.blackFriday.hurry || SITE.blackFriday.offer}
+            </span>
           </a>
         )
       }

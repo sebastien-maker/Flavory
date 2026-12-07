@@ -249,6 +249,20 @@
   .xmas-note u {
     @apply font-bold underline-offset-2;
   }
+  /* The discount code box (PromoCode.astro): the offer and the copy button on one row, the help line under them
+     across the full width. Side by side, the text broke into five lines next to the button on a phone. */
+  .promo-code {
+    @apply grid grid-cols-[1fr_auto] items-center gap-x-3 gap-y-1 rounded-xl border border-dashed border-brand bg-white px-4 py-3 text-sm leading-snug;
+  }
+  .promo-code strong {
+    @apply text-lg leading-tight font-extrabold text-brand;
+  }
+  .promo-code > span {
+    @apply col-span-2 text-muted;
+  }
+  .promo-code button {
+    @apply rounded-full border border-ink bg-white px-3 py-1.5 font-extrabold tracking-widest hover:bg-ink hover:text-white;
+  }
   /* "Meest gekozen" on the option tile people pick most (product page). */
   .tile-tag {
     @apply ml-2 inline-block rounded-full bg-ink px-2 py-0.5 align-middle text-sm leading-none font-bold text-white;

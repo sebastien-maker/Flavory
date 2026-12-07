@@ -1,7 +1,7 @@
 ---
 // The discount code of the running promotion (SITE.blackFriday.code) with a copy button, for the product page
 // and the cart. The buyer types it at the Shopify checkout. The code itself is plain HTML; only the button
-// needs the few lines of script below. Renders nothing without a code.
+// needs the few lines of script below. Renders nothing without a code. Layout: .promo-code in global.css.
 import { SITE } from '@/lib/site';
 
 interface Props {
@@ -12,26 +12,23 @@ interface Props {
 
 const { offer, code, hurry, endDate } = SITE.blackFriday;
 const active = SITE.campaign === 'blackfriday' && offer && code;
+// The button already shows the code, so the bold line keeps just the discount: "10% korting".
+const short = offer.replace(` met de code ${code}`, '');
 ---
 
 {
   active && (
-    <div class:list={['flex items-center gap-3 rounded-xl border-2 border-dashed border-brand bg-white px-4 py-3', Astro.props.class]}>
-      <p class="min-w-0 flex-1 text-sm">
-        <strong class="block">{offer}</strong>
-        <span class="text-muted">
-          Vul de code in bij het afrekenen.{!endDate && hurry && ` ${hurry}`}
-        </span>
-      </p>
+    <div class:list={['promo-code', Astro.props.class]}>
+      <strong>{short}</strong>
       <button
         type="button"
-        class="shrink-0 rounded-full border-2 border-ink bg-white px-3 py-1.5 text-sm font-extrabold tracking-wide hover:bg-blush"
         data-copy-code={code}
         data-copy-place={Astro.props.place}
         aria-label={`Code ${code} kopiëren`}
       >
         <span data-copy-label>{code}</span> ⧉
       </button>
+      <span>Vul de code in bij het afrekenen.{!endDate && hurry && ` ${hurry}`}</span>
     </div>
   )
 }

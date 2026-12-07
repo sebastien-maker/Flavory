@@ -213,9 +213,10 @@
   .hero-rating {
     @apply inline-flex items-center gap-2 text-sm hover:underline;
   }
-  /* The promotion above the headline: a thin champagne line around it, the figure in white. No filled block. */
+  /* The promotion above the headline: a thin champagne line around it, the figure in a small champagne label.
+     On a phone a shorter title keeps it on one line (titleShort in site.ts). */
   .hero-promo {
-    @apply mt-4 flex w-fit items-center gap-2 rounded-full border px-3.5 py-2 text-sm leading-none font-bold transition-colors;
+    @apply mt-4 flex w-fit items-center gap-2.5 rounded-full border py-1.5 pr-4 pl-1.5 text-sm leading-none font-bold transition-colors;
     border-color: rgb(236 217 174 / 0.5);
     color: var(--color-champagne);
   }
@@ -223,7 +224,9 @@
     border-color: var(--color-champagne);
   }
   .hero-promo strong {
-    @apply text-white;
+    @apply rounded-full px-2.5 py-1.5 font-extrabold;
+    background: var(--color-champagne);
+    color: var(--color-pine);
   }
   .hero-title {
     @apply mt-4 font-display text-[2.25rem] leading-[1.05] md:text-[3.5rem];

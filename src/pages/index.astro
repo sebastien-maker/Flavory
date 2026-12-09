@@ -137,9 +137,11 @@ const audiences = [
           <strong>{score}/5</strong> uit {SITE.rating.count} reviews op Google{SITE.customers && ` · al ${SITE.customers} klanten`}
         </span>
       </a>
+      {/* The pill leads to the shop, which repeats the code next to the boxes (9 Dec 2026: /black-friday/ still read
+           "Black Friday" in December). */}
       {
         promo && (
-          <a href="/black-friday/" class="hero-promo">
+          <a href="/shop/" class="hero-promo">
             {SITE.blackFriday.badge && <strong>{SITE.blackFriday.badge}</strong>}
             {SITE.blackFriday.titleShort && <span class="md:hidden">{SITE.blackFriday.titleShort}</span>}
             <span class:list={[SITE.blackFriday.titleShort && 'max-md:hidden']}>

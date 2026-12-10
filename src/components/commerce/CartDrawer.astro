@@ -346,9 +346,10 @@ const contact = SITE.email
     const score = String(SITE.rating.value).replace('.', ',');
     const rating = document.createElement('p');
     const stars = document.createElement('span');
-    stars.className = 'text-star';
+    // Partial stars like Stars.astro (its global .stars rule, on every page through the footer): 4.5 shows 4.5 stars.
+    stars.className = 'stars';
+    stars.style.setProperty('--pct', `${Math.round(SITE.rating.value * 200) / 10}%`);
     stars.setAttribute('aria-hidden', 'true');
-    stars.textContent = '★★★★★';
     const bold = document.createElement('strong');
     bold.textContent = `${score}/5`;
     rating.append(stars, ' ', bold, ` op ${SITE.rating.source}`);

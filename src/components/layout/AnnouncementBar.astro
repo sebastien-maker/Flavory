@@ -18,7 +18,7 @@ const items: { text: string; href?: string }[] = [
   ...(restock ? [{ text: restock, href: '/shop/' }] : []),
   { text: 'Het cadeau waarmee iedereen scoort', href: '/cadeau/' },
   ...(SITE.customers ? [{ text: `Al ${SITE.customers} klanten blij gemaakt` }] : []),
-  { text: `${score}/5 uit ${SITE.rating.count} reviews op Google` },
+  { text: `${score}/5 uit ${SITE.rating.count} reviews op ${SITE.rating.source}` },
   { text: SITE.announcement },
 ];
 ---

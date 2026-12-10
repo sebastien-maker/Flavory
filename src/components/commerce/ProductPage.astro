@@ -457,7 +457,7 @@ const schemaImages = await Promise.all(
         <a href="#reviews-title" class="title-rating">
           <Stars rating={SITE.rating.value} class="text-xl" />
           <strong>{score}/5</strong>
-          <span>uit {SITE.rating.count} reviews op Google</span>
+          <span>uit {SITE.rating.count} reviews op {SITE.rating.source}</span>
         </a>
       </div>
 

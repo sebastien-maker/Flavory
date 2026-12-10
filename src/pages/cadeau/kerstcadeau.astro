@@ -151,7 +151,7 @@ const faq = [
               <a href="#reviews-title" class="inline-flex items-center gap-1.5">
                 <Stars rating={SITE.rating.value} />
                 <span>
-                  <strong>{score}/5</strong> op Google
+                  <strong>{score}/5</strong> op {SITE.rating.source}
                 </span>
               </a>
             </li>
@@ -232,7 +232,7 @@ const faq = [
         </p>
         <p class="bento-tile">
           <strong>{score}/5</strong>
-          <span>uit {SITE.rating.count} reviews op Google</span>
+          <span>uit {SITE.rating.count} reviews op {SITE.rating.source}</span>
         </p>
       </div>
       <h3 class="mt-8 font-bold">Wat je krijgt</h3>

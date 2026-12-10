@@ -1,6 +1,6 @@
 ---
-// The review score from SITE.rating (Google), with a link to the profile. Trustpilot keeps its own
-// badge in the footer (TrustpilotBadge.astro).
+// The review score from SITE.rating (Trustpilot), with the Trustpilot logo and a link to the profile. The footer
+// shows the same score in TrustpilotBadge.astro.
 import { SITE } from '@/lib/site';
 import Stars from './Stars.astro';
 
@@ -25,6 +25,13 @@ const score = String(SITE.rating.value).replace('.', ',');
     <strong>{score}/5</strong>
     {showCount ? ` op basis van ${SITE.rating.count} reviews op` : ' op'}
   </span>
-  <img src="/images/google-g.svg" alt="" width="48" height="48" loading="lazy" decoding="async" class="size-4" />
-  <strong>{SITE.rating.source}</strong>
+  <img
+    src="/images/trustpilot-dark.svg"
+    alt="Trustpilot"
+    width="67"
+    height="30"
+    loading="lazy"
+    decoding="async"
+    class="h-5 w-auto"
+  />
 </a>

@@ -134,7 +134,7 @@ const audiences = [
       <a href="#reviews-title" class="hero-rating">
         <Stars rating={SITE.rating.value} />
         <span>
-          <strong>{score}/5</strong> uit {SITE.rating.count} reviews op Google{SITE.customers && ` · al ${SITE.customers} klanten`}
+          <strong>{score}/5</strong> uit {SITE.rating.count} reviews op {SITE.rating.source}{SITE.customers && ` · al ${SITE.customers} klanten`}
         </span>
       </a>
       {

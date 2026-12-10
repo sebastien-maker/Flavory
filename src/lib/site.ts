@@ -24,9 +24,10 @@ export const SITE = {
     youtube: 'https://www.youtube.com/@flavory-wine',
     trustpilot: 'https://nl.trustpilot.com/review/flavory.wine',
   },
-  // The review score shown on the site and in the schema: the Google Business Profile (6 Oct 2026).
-  // Trustpilot (4.5, 31 reviews) keeps its badge in the footer only.
-  rating: { value: 4.9, count: 47, source: 'Google Reviews', url: 'https://maps.google.com/?cid=5961443323084044479' },
+  // The review score shown on the site: Trustpilot, as nl.trustpilot.com shows it (read on 10 Dec 2026). Google
+  // switched the Business Profile off on 9 Dec 2026 and its reviews are gone (Bart, 10 Dec 2026: Trustpilot only).
+  // Not in the schema: Google does not allow ratings taken from another site in review snippets.
+  rating: { value: 4.5, count: 31, source: 'Trustpilot', url: 'https://nl.trustpilot.com/review/flavory.wine' },
   // Short quote from a real review (src/content/reviews/charlotte.yaml), shown next to the rating.
   featuredReview: { quote: 'Tweede box is al besteld en de derde staat op mijn lijstje!', author: 'Charlotte' },
   // Orders placed before this hour (Brussels time) on working days ship the same day.

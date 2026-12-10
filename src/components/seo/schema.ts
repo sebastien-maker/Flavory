@@ -55,15 +55,8 @@ type ReviewInput = {
   date?: Date | undefined;
 };
 
-export function aggregateRating(): Thing {
-  return {
-    '@type': 'AggregateRating',
-    ratingValue: SITE.rating.value,
-    reviewCount: SITE.rating.count,
-    bestRating: 5,
-    worstRating: 1,
-  };
-}
+// No AggregateRating (10 Dec 2026): the score on the site (SITE.rating) comes from Trustpilot, and Google's review
+// snippet guidelines say "Don't aggregate reviews or ratings from other websites."
 
 export function reviewNodes(reviews: ReviewInput[]): Thing[] {
   return reviews.map((r) => ({
@@ -203,7 +196,6 @@ export function product(p: ProductSchemaInput): Thing {
             hasMerchantReturnPolicy: { '@id': returnPolicy['@id'] },
           }),
     })),
-    aggregateRating: aggregateRating(),
     review: reviewNodes(p.reviews.slice(0, 3)),
   };
 }

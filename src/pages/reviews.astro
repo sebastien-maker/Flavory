@@ -4,7 +4,7 @@ import Breadcrumbs from '@/components/ui/Breadcrumbs.astro';
 import Stars from '@/components/ui/Stars.astro';
 import RatingBadge from '@/components/ui/RatingBadge.astro';
 import { getReviews } from '@/lib/content';
-import { aggregateRating, breadcrumbs, organizationExtra, reviewNodes, webPage } from '@/components/seo/schema';
+import { breadcrumbs, organizationExtra, reviewNodes, webPage } from '@/components/seo/schema';
 
 const path = '/reviews/';
 const crumbs = [
@@ -32,8 +32,8 @@ const themes = [
   path={path}
   schema={[
     webPage({ path, title, description }),
-    // Every review on this page, with the Trustpilot score as the aggregate.
-    organizationExtra({ aggregateRating: aggregateRating(), review: reviewNodes(reviews.map((r) => r.data)) }),
+    // Every review on this page. No aggregate score: the one on the site comes from Trustpilot (see schema.ts).
+    organizationExtra({ review: reviewNodes(reviews.map((r) => r.data)) }),
     breadcrumbs(crumbs),
   ]}
 >

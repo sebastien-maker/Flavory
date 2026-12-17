@@ -72,15 +72,17 @@ const duels = [...new Set(variants.map((v) => v.duel))].map((name) => {
     lead: data.descriptions.find((d) => d.group === group)?.lead,
   };
 });
-// Only options that can be bought get a tile. Sold-out options collapse to one line under the tiles
-// (still in the form, so live stock can bring them back), which keeps the buy button high on the page.
+// A duel with a box that can be bought keeps all its tiles: a sold-out box stays next to it, marked
+// "Uitverkocht" and impossible to pick (Sébastien, 17 Dec 2026). A duel with nothing left collapses to one line
+// under the tiles (still in the form, so live stock can bring it back), which keeps the buy button high.
 // An option that is coming soon keeps its tile next to the others, but cannot be picked yet.
 const comingSoonLabel = 'Binnenkort verkrijgbaar';
 const isComingSoon = (v: (typeof variants)[number]) => !v.available && v.comingSoon;
-const openDuels = duels
-  .map((d) => ({ ...d, variants: d.variants.filter((v) => v.available || isComingSoon(v)) }))
-  .filter((d) => d.variants.length > 0);
-const soldOut = variants.filter((v) => !v.available && !isComingSoon(v));
+const isOpen = (d: (typeof duels)[number]) => d.variants.some((v) => v.available || isComingSoon(v));
+const openDuels = duels.filter(isOpen);
+const soldOut = duels
+  .filter((d) => !isOpen(d))
+  .flatMap((d) => d.variants.filter((v) => !isComingSoon(v)));
 const soldOutSummary = [...new Set(soldOut.map((v) => v.duel))]
   .map((duel) => {
     const formulas = soldOut.filter((v) => v.duel === duel).map((v) => v.formula);
@@ -561,7 +563,7 @@ const schemaImages = await Promise.all(
                       ) : isComingSoon(v) ? (
                         <span class="coming-soon-pill">{comingSoonLabel}</span>
                       ) : (
-                        soldOutLabel
+                        <span class="sold-out-pill">Uitverkocht</span>
                       )}
                     </span>
                   </label>
@@ -972,7 +974,14 @@ const schemaImages = await Promise.all(
           else delete radio.dataset.regularPrice;
           const tile = radio.closest('label');
           const price = tile?.querySelector('[data-tile-price]');
-          if (price) renderPrice(price, live.price, live.regularPrice);
+          // A box that sells out stays in view, marked "Uitverkocht" and impossible to pick (Sébastien, 17 Dec 2026).
+          if (price && live.buyable) renderPrice(price, live.price, live.regularPrice);
+          else if (price) {
+            const pill = document.createElement('span');
+            pill.className = 'sold-out-pill';
+            pill.textContent = 'Uitverkocht';
+            price.replaceChildren(pill);
+          }
           radio.disabled = !live.buyable;
           tile?.classList.toggle('is-sold-out', !live.buyable);
         }

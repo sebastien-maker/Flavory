@@ -15,6 +15,7 @@ import {
   type Product,
 } from '@/lib/content';
 import Price from '@/components/commerce/Price.astro';
+import LowStock from '@/components/commerce/LowStock.astro';
 import { COLOUR_STYLES } from '@/lib/colour-choice';
 import { SITE } from '@/lib/site';
 
@@ -73,6 +74,7 @@ const cards = await Promise.all(
           loading="eager"
         />
         {promo && badge && <span class="bf-badge absolute top-2 left-2">{badge}</span>}
+        {add && <LowStock variantId={add.variant.wooId} class="low-stock-badge" />}
       </a>
       <div class="flex flex-1 flex-col px-3 pt-3 pb-3.5">
         <h3 class="text-[1.375rem] leading-none">{add && !links ? <a href={url}>{style.title}</a> : style.title}</h3>

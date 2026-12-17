@@ -1,5 +1,6 @@
 ---
 import { SITE } from '@/lib/site';
+import GiftDeadline from '@/components/ui/GiftDeadline.astro';
 
 // A red bar of short lines that scrolls by in a loop (Sébastien, 4 Dec 2026, after buchan.store): small
 // capitals, no signs between the lines. Pure CSS: global.css (.ticker) moves it, pauses it on hover and
@@ -13,11 +14,18 @@ const restock = !notice && !campaign && (path === '/' || path.startsWith('/shop/
 const score = String(SITE.rating.value).replace('.', ',');
 
 // Every line must stay true: the customer count only when SITE.customers holds a real number.
-const items: { text: string; href?: string }[] = [
+// The Christmas line goes first while the last order day is ahead (GiftDeadline.astro counts down and hides it).
+const gift =
+  SITE.giftSeason === 'kerst' && SITE.giftDeadline && SITE.giftDeadlineAt && Date.parse(SITE.giftDeadlineAt) > Date.now();
+const orders = SITE.monthOrders;
+const items: { text: string; href?: string; gift?: boolean }[] = [
+  ...(gift ? [{ text: '', href: '/shop/', gift: true }] : []),
   ...(campaign ? [{ text: campaign, href: '/cadeau/' }] : []),
   ...(restock ? [{ text: restock, href: '/shop/' }] : []),
-  { text: 'Het cadeau waarmee iedereen scoort', href: '/cadeau/' },
+  // While the Christmas line runs, the general slogan makes room for it (calm bar, and the page budget).
+  ...(gift ? [] : [{ text: 'Het cadeau waarmee iedereen scoort', href: '/cadeau/' }]),
   ...(SITE.customers ? [{ text: `Al ${SITE.customers} klanten blij gemaakt` }] : []),
+  ...(orders ? [{ text: `In ${orders.month} al meer dan ${orders.count} keer besteld` }] : []),
   { text: `${score}/5 uit ${SITE.rating.count} reviews op ${SITE.rating.source}` },
   { text: SITE.announcement },
 ];
@@ -40,7 +48,11 @@ const items: { text: string; href?: string }[] = [
       <ul class="ticker-track" aria-hidden={copy ? 'true' : undefined}>
         {items.map((item) => (
           <li>
-            {item.href ? (
+            {item.gift ? (
+              <a href={item.href} tabindex={copy ? -1 : undefined}>
+                <GiftDeadline variant="ticker" />
+              </a>
+            ) : item.href ? (
               <a href={item.href} tabindex={copy ? -1 : undefined}>
                 {item.text}
               </a>
@@ -53,3 +65,7 @@ const items: { text: string; href?: string }[] = [
     ))}
   </div>
 )}
+
+<script>
+  import '@/lib/urgency';
+</script>

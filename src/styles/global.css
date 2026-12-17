@@ -527,6 +527,32 @@
   .guarantee-line {
     @apply mt-4 flex items-center justify-center gap-2 text-sm;
   }
+  /* Christmas deadline under a buy button (GiftDeadline.astro): one calm line in pine green with the time left in
+     bold, no filled block. Only during the gift season, and gone after the last order day. */
+  .gift-deadline {
+    @apply min-h-10 text-center text-sm font-semibold;
+    color: var(--color-pine);
+  }
+  .gift-deadline strong {
+    @apply block;
+  }
+  /* Low stock under a box (LowStock.astro): small and in pine green, never red, so it informs without shouting. */
+  /* It appears after the page has loaded, so it never takes a line of its own (CLS 0): on a product tile it
+     sits next to the name, on a card it lies on the photo. */
+  [data-low-stock] {
+    @apply ml-1.5 text-sm font-semibold whitespace-nowrap;
+    color: var(--color-pine);
+  }
+  [data-low-stock].low-stock-badge {
+    @apply absolute bottom-2 left-2 ml-0 rounded-full bg-white/95 px-2.5 py-1 shadow-sm;
+  }
+  [data-low-stock][hidden] {
+    display: none;
+  }
+  /* A real order count under the rating of a product page: small and muted. */
+  .title-orders {
+    @apply mt-1 text-sm text-muted;
+  }
   /* Product gallery, first photo as a poster (after the lead image of 8-hours.com): the photo stands a little
      smaller at the foot of the slide and fades into its own background colour, so the top is free for a small
      label and the line of the brand, and a pill at the foot says what comes with the game. Real text over the

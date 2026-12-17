@@ -1,0 +1,14 @@
+---
+// How many boxes are left, only when that is few (SITE.lowStockAt) and only from the real count in Shopify
+// (Sébastien, 17 Dec 2026). The span is empty and hidden in the HTML; src/lib/urgency.ts fills every box on the
+// page with one request. No count, a count above the threshold, or a sold-out box: nothing shows.
+interface Props {
+  /** Shopify variant ID of the box (the wooId slot in Shopify mode). */
+  variantId?: number | undefined;
+  class?: string;
+}
+
+const { variantId, class: className } = Astro.props;
+---
+
+{variantId && <span class={className} data-low-stock={variantId} hidden />}

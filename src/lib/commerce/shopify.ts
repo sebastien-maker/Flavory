@@ -82,6 +82,30 @@ export async function fetchShopifyStock(ids: number[], signal?: AbortSignal): Pr
   return result;
 }
 
+const QUANTITY_QUERY = `query Quantity($ids: [ID!]!) @inContext(country: BE) {
+  nodes(ids: $ids) { ... on ProductVariant { id quantityAvailable } }
+}`;
+
+// Boxes left per Shopify variant ID. A separate request from the prices, because it needs the Storefront
+// permission "unauthenticated_read_product_inventory": without it Shopify answers null and the map stays empty,
+// so the page shows no count and the prices are never affected.
+export async function fetchShopifyQuantities(ids: number[]): Promise<Map<number, number>> {
+  const result = new Map<number, number>();
+  if (!shopifyReady || ids.length === 0) return result;
+  try {
+    const data = await storefront<{ nodes: ({ id: string; quantityAvailable: number | null } | null)[] }>(
+      QUANTITY_QUERY,
+      { ids: ids.map(gid) },
+    );
+    for (const node of data.nodes) {
+      if (node && typeof node.quantityAvailable === 'number') result.set(numericId(node.id), node.quantityAvailable);
+    }
+  } catch {
+    // Offline, blocked or no permission: no count.
+  }
+  return result;
+}
+
 const CART_MUTATION = `mutation Cart($input: CartInput!) {
   cartCreate(input: $input) { cart { id checkoutUrl } userErrors { message } }
 }`;

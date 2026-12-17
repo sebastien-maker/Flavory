@@ -59,6 +59,16 @@ export const SITE = {
   // Kerst 2026 (Sébastien, 1 Dec 2026): "bestel voor 20/12". The text reads "bestel voor {giftDeadline}".
   giftSeason: 'kerst' as '' | 'kerst' | 'moederdag' | 'vaderdag',
   giftDeadline: '20 december',
+  // The same last order day as a moment, Brussels time (Sébastien, 17 Dec 2026). The Christmas line in the
+  // announcement bar, on the product page and in the cart counts down to it and disappears after it
+  // (GiftDeadline.astro). Empty: no countdown and no Christmas line there.
+  giftDeadlineAt: '2026-12-20T23:59:59+01:00' as string,
+  // A real count for "In december al meer dan 200 keer besteld" (Converge, 17 Dec 2026: 203 orders since 1 December).
+  // Round down and update by hand; empty the month after it. Null: the line is left out.
+  monthOrders: { month: 'december', count: 200 } as { month: string; count: number } | null,
+  // From this many boxes down, the product page and the box cards say how many are left. The count comes live
+  // from Shopify (LowStock.astro); a box with more, or an unknown count, shows nothing.
+  lowStockAt: 15,
   // Campaign. Empty means none: /black-friday/ then says the promotion is over.
   // 'blackfriday-soon': /black-friday/ announces the promotion, without price or percentage, with the sign-up
   // form of the Black Friday list (Netlify Forms, "black-friday-lijst"). The announcement bar does not change.

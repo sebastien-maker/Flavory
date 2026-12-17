@@ -1,0 +1,27 @@
+---
+// The last order day for Christmas (Sébastien, 17 Dec 2026: "op tijd voor kerst"). A real deadline
+// (SITE.giftDeadlineAt), never a timer that restarts. The HTML carries the date in words, so it reads right without
+// JavaScript; src/lib/urgency.ts adds the time left and removes the line once the moment has passed. A build after
+// the deadline leaves it out altogether.
+import { SITE } from '@/lib/site';
+
+interface Props {
+  /** 'ticker': a short line for the announcement bar. 'line': a line under a buy button, the time left in bold. */
+  variant?: 'ticker' | 'line';
+  class?: string;
+}
+
+const { variant = 'line', class: className } = Astro.props;
+const at = SITE.giftDeadlineAt;
+const show = SITE.giftSeason === 'kerst' && Boolean(SITE.giftDeadline) && Boolean(at) && Date.parse(at) > Date.now();
+const text = `Op tijd voor kerst: bestel voor ${SITE.giftDeadline}`;
+---
+
+{show &&
+  (variant === 'ticker' ? (
+    <span class={className} data-gift-deadline={at}>{text}</span>
+  ) : (
+    <p class:list={['gift-deadline', className]} data-gift-deadline={at} data-strong>
+      {text}
+    </p>
+  ))}

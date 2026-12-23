@@ -14,6 +14,7 @@ import {
   availableVariants,
   colourChoices,
   getProducts,
+  duelLine,
   getReviews,
   postPath,
   productImages,
@@ -107,6 +108,8 @@ const partial = duels.length > 1 && buyableDuels.length > 0 && buyableDuels.leng
 const title = partial ? `${data.name}: ${buyableDuels.join(' of ')}` : data.seoTitle;
 const h1 = partial ? title : data.h1;
 const name = partial ? title : data.name;
+// The line under the H1 follows too: the lead of the duel you can buy, not the CMS intro that names both.
+const intro = partial ? (duels.find((d) => d.name === buyableDuels[0])?.lead ?? data.intro) : data.intro;
 // One short review next to the buy button; the three full ones stay in the Reviews section.
 const featured = (await getEntry('reviews', 'nele'))?.data;
 const score = String(SITE.rating.value).replace('.', ',');
@@ -635,7 +638,7 @@ const schemaImages = await Promise.all(
             <em>“{featured.title}”</em> · {featured.author}
           </p>
         )}
-        {data.intro && <p class="mt-3 text-sm">{data.intro}</p>}
+        {intro && <p class="mt-3 text-sm">{intro}</p>}
         {initial && (
           <p class="mt-3 text-sm">
             <span data-price-per-person data-players={data.playersMax}>
@@ -798,7 +801,7 @@ const schemaImages = await Promise.all(
               Liever {other.label === 'Wit' ? 'witte' : 'rode'} wijn?
             </span>
             <span class:list={['mt-1 block text-sm italic', COLOUR_STYLES[other.label].line]}>
-              {other.product.data.choiceLine ?? `${other.product.data.duel}: proef jij het verschil?`}
+              {duelLine(other.product, other.product.data.choiceLine ?? `${other.product.data.duel}: proef jij het verschil?`)}
             </span>
           </span>
         </a>

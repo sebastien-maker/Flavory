@@ -1,7 +1,7 @@
 ---
 import { Image } from 'astro:assets';
 import type { Product } from '@/lib/content';
-import { isAvailable, productPath } from '@/lib/content';
+import { duelLine, isAvailable, productPath, saleDuel } from '@/lib/content';
 import Price from './Price.astro';
 import { PREMIUM_MARK, SITE } from '@/lib/site';
 import { COLOUR_STYLES } from '@/lib/colour-choice';
@@ -29,8 +29,7 @@ const lead =
 const cover = lead ? { src: lead.lead, alt: lead.leadAlt } : data.images[0]!;
 // One line per formula, so you see the price and the stock of both before you click. A box with a second duel
 // (leftover stock) would list "Standaard" twice: the card shows the main duel, unless only the other can be bought.
-const mainDuel = data.variants.filter((v) => v.duel === data.duel);
-const listed = mainDuel.some((v) => v.available) ? mainDuel : data.variants;
+const listed = data.variants.filter((v) => v.duel === saleDuel(product));
 const options = listed.map((v) => ({
   formula: v.formula,
   price: v.price,
@@ -64,7 +63,7 @@ const options = listed.map((v) => ({
         {data.name}
       </a>
     </Heading>
-    <p class="mt-2 text-sm text-muted italic">{data.cardTagline}</p>
+    <p class="mt-2 text-sm text-muted italic">{duelLine(product, data.cardTagline)}</p>
     <dl class="mt-3 space-y-1 text-sm">
       {options.map((o) => (
         <div class="flex items-baseline justify-between gap-2">

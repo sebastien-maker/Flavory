@@ -3,7 +3,7 @@
 // "5A · Wit of rood: naast elkaar"). The duel is introduced on the product page.
 // In this choice the colour follows the wine (docs/design-richtlijnen.md): light blue for white, red for red.
 import { Image } from 'astro:assets';
-import { clearanceProducts, colourChoices, fromPrice, productPath, type Product } from '@/lib/content';
+import { clearanceProducts, colourChoices, duelLine, fromPrice, productPath, type Product } from '@/lib/content';
 import Price from '@/components/commerce/Price.astro';
 import { COLOUR_STYLES } from '@/lib/colour-choice';
 import { SITE } from '@/lib/site';
@@ -61,7 +61,7 @@ const clearance = clearanceProducts(products).filter((p) => !choices.some((c) =>
             <div class="flex flex-1 flex-col px-3 py-3.5 text-center">
               <h3 class="text-[1.5rem] leading-none">{style.title}</h3>
               <p class:list={['mt-2 text-[0.8125rem] leading-[1.35] italic', style.line]}>
-                {product.data.choiceLine ?? `${product.data.duel}: proef jij het verschil?`}
+                {duelLine(product, product.data.choiceLine ?? `${product.data.duel}: proef jij het verschil?`)}
               </p>
               <p class="mt-2.5 mb-3.5 text-[0.8125rem] text-muted">
                 vanaf{' '}

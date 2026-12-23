@@ -16,6 +16,13 @@ export type Variant = Product['data']['variants'][number];
 // Options that can be bought; sold-out options are not shown at all.
 export const availableVariants = (product: Product): Variant[] => product.data.variants.filter((v) => v.available);
 export const isAvailable = (product: Product) => availableVariants(product).length > 0;
+// The duel you can buy now: the main duel while it has stock, otherwise the other one (leftover stock).
+export const saleDuel = (product: Product) =>
+  (product.data.variants.find((v) => v.available && v.duel === product.data.duel) ??
+    product.data.variants.find((v) => v.available))?.duel ?? product.data.duel;
+// The italic line on a card: the CMS line for the main duel, a plain question for the duel that took its place.
+export const duelLine = (product: Product, line: string | undefined) =>
+  saleDuel(product) === product.data.duel ? line : `${saleDuel(product)}: proef jij het verschil?`;
 
 /**
  * Product photos in the CMS order, except the first one: when it shows the box of an option group that cannot

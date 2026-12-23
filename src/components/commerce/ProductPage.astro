@@ -56,8 +56,8 @@ const category = await getEntry(data.category);
 const variants = data.variants;
 const buyable = variants.filter((v) => v.available);
 const available = buyable.length > 0;
-// A sold-out main box comes back; leftover stock (clearance) does not.
-const soldOutLabel = data.clearance ? 'Tijdelijk uitverkocht' : 'Binnenkort weer verkrijgbaar';
+// Plain "Uitverkocht": whether a sold-out box comes back is not decided yet (Bart, 23 Dec 2026).
+const soldOutLabel = data.clearance ? 'Tijdelijk uitverkocht' : 'Uitverkocht';
 // The first option that can be bought is preselected, so the buy button works straight away.
 const initial = buyable[0];
 // One box is one evening; the FAQ entry about playing again comes first on every product page.
@@ -121,7 +121,8 @@ const bump = colourChoices(await getProducts())
     return v ? [{ colour: label.toLowerCase(), adjective, product: other.id, price: v.price }] : [];
   })[0];
 // The tile people choose most (PostHog, 20-25 Nov 2026: the Standaard box of the main duel).
-const popular = buyable.find((v) => v.formula === 'Standaard')?.id;
+// Only on the main duel: when it is sold out, the label does not move to a box people rarely choose.
+const popular = buyable.find((v) => v.formula === 'Standaard' && v.duel === variants[0]?.duel)?.id;
 // When the standard box is sold out, point to the box that is still in stock (leftover stock).
 const standardSoldOut = variants.some((v) => v.formula === 'Standaard' && !v.available);
 const alternative = standardSoldOut
@@ -930,7 +931,7 @@ const schemaImages = await Promise.all(
     if (fieldset) fieldset.disabled = soldOut;
     button.disabled = soldOut;
     if (soldOut) {
-      button.textContent = form.dataset.soldOutLabel ?? 'Binnenkort weer verkrijgbaar';
+      button.textContent = form.dataset.soldOutLabel ?? 'Uitverkocht';
       if (stickyBar) stickyBar.hidden = true;
     }
   }

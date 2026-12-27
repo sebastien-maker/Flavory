@@ -57,12 +57,13 @@ export const SITE = {
   // together, for example 'kerst' and 'maandag 22 december'.
   // During the Black Friday campaign `giftDeadline` is also the last order day for Christmas on /black-friday/.
   // Kerst 2026 (Sébastien, 1 Dec 2026): "bestel voor 20/12". The text reads "bestel voor {giftDeadline}".
-  giftSeason: 'kerst' as '' | 'kerst' | 'moederdag' | 'vaderdag',
-  giftDeadline: '20 december',
+  // Empty since 27 Dec 2026 (Bart): Christmas is over.
+  giftSeason: '' as '' | 'kerst' | 'moederdag' | 'vaderdag',
+  giftDeadline: '' as string,
   // The same last order day as a moment, Brussels time (Sébastien, 17 Dec 2026). The Christmas line in the
   // announcement bar, on the product page and in the cart counts down to it and disappears after it
   // (GiftDeadline.astro). Empty: no countdown and no Christmas line there.
-  giftDeadlineAt: '2026-12-20T23:59:59+01:00' as string,
+  giftDeadlineAt: '' as string,
   // A real count for "In december al meer dan 200 keer besteld" (Converge, 17 Dec 2026: 203 orders since 1 December).
   // Round down and update by hand; empty the month after it. Null: the line is left out.
   monthOrders: { month: 'december', count: 200 } as { month: string; count: number } | null,
@@ -74,7 +75,8 @@ export const SITE = {
   // form of the Black Friday list (Netlify Forms, "black-friday-lijst"). The announcement bar does not change.
   // 'blackfriday' switches /black-friday/ to the running promotion and links the announcement bar to it,
   // also for the week after Black Friday. The sale prices themselves are set in WooCommerce.
-  campaign: 'blackfriday' as '' | 'blackfriday-soon' | 'blackfriday',
+  // Empty since 27 Dec 2026 (Bart): the code XMAS expired in Shopify on Christmas Eve. The values below are the last campaign.
+  campaign: '' as '' | 'blackfriday-soon' | 'blackfriday',
   // Fill in together with campaign = 'blackfriday'. When the discount changes (a new step of the promotion),
   // change these values together with the sale prices in WooCommerce.
   // Week after Black Friday (Bart, 28 Nov 2026): 10% from Monday 30 November to Sunday 6 December.
